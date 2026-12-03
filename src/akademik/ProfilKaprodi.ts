@@ -4,6 +4,7 @@ import { showSuccess, showError } from '../shared/toast';
 import { apiFetch, loadProtectedImageObjectUrl, revokeProtectedImageObjectUrl } from '../shared/api-client';
 import { STATUS_LABELS, type UserStatusValue } from '../shared/user-status';
 import { getRoleDisplayName } from '../shared/role-helpers';
+import { fileTooLargeMessage, getObjectUrlSize, uploadErrorInfoHtml, uploadSizeInfoHtml } from '../shared/upload-size-info';
 
 const MAX_AKADEMIK_FOTO_BYTES = 2 * 1024 * 1024;
 const AKADEMIK_FOTO_MIME_RE = /^image\/(jpeg|jpg|png|webp)$/i;
@@ -57,6 +58,22 @@ export const renderProfilKaprodi = async (role: string) => {
     let nameError = '';
     let photoError = '';
     let signatureError = '';
+    // Ukuran file tersimpan (byte) untuk info "File tersimpan: ... dari maks 2 MB".
+    let photoSize: number | null = null;
+    let signatureSize: number | null = null;
+    let stampedSignatureSize: number | null = null;
+
+    const EDIT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>`;
+    const toggleEditButton = (id: string, isEditing: boolean) => isEditing
+        ? `<button id="${id}" type="button" class="px-5 py-2.5 bg-white border border-gray-200 text-gray-700 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors shadow-sm">Batal</button>`
+        : `<button id="${id}" type="button" class="btn-primary-outline">${EDIT_ICON} Edit</button>`;
+
+    // Baris info ukuran / error untuk satu field upload.
+    const uploadFeedback = (error: string, pendingFile: File | null, savedSize: number | null) => {
+        if (error) return `<p class="text-[11px] leading-snug">${uploadErrorInfoHtml(error)}</p>`;
+        const info = uploadSizeInfoHtml({ pendingSize: pendingFile?.size ?? null, savedSize, maxBytes: MAX_AKADEMIK_FOTO_BYTES });
+        return info ? `<p class="text-[11px] leading-snug">${info}</p>` : '';
+    };
 
     const fetchProfile = async () => {
         try {
@@ -99,6 +116,11 @@ export const renderProfilKaprodi = async (role: string) => {
                 photoObjectUrl = nextPhoto;
                 signatureObjectUrl = nextSignature;
                 stampedSignatureObjectUrl = nextStampedSignature;
+                [photoSize, signatureSize, stampedSignatureSize] = await Promise.all([
+                    getObjectUrlSize(nextPhoto),
+                    getObjectUrlSize(nextSignature),
+                    getObjectUrlSize(nextStampedSignature),
+                ]);
                 render();
             }
         } catch (e) {
@@ -224,9 +246,7 @@ export const renderProfilKaprodi = async (role: string) => {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                             Informasi Data Diri
                         </h3>
-                        <button id="toggle-data-edit" class="text-teal-700 font-extrabold text-sm hover:text-teal-900 transition-colors px-3 py-1 rounded-lg hover:bg-teal-50">
-                            ${isEditingData ? 'Batal' : 'Edit'}
-                        </button>
+                        ${toggleEditButton('toggle-data-edit', isEditingData)}
                     </div>
 
                     <form id="personal-info-form" class="space-y-6 max-w-4xl font-bold">
@@ -234,7 +254,7 @@ export const renderProfilKaprodi = async (role: string) => {
                             <label class="w-48 text-sm font-bold text-gray-500 md:pt-3">Nama Lengkap</label>
                             <div class="flex-1">
                                 <input id="profil-akademik-name" type="text" name="name" value="${userData.name}" maxlength="255"
-                                    class="w-full ${isEditingData ? 'bg-white border-gray-300 font-bold' : 'bg-gray-100 border-transparent cursor-default font-bold'} border px-4 py-3 rounded-xl text-sm text-gray-700 font-semibold focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all"
+                                    class="w-full ${isEditingData ? 'bg-white border-gray-300 text-gray-700 focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500' : 'bg-gray-100 border-transparent text-gray-500 cursor-not-allowed caret-transparent focus:ring-0'} font-bold border px-4 py-3 rounded-xl text-sm font-semibold outline-none transition-all"
                                     ${!isEditingData ? 'readonly' : ''} ${nameError ? 'aria-invalid="true" aria-describedby="profil-akademik-name-error"' : ''}>
                                 ${nameError ? `<p id="profil-akademik-name-error" class="text-[10px] text-red-500 mt-1.5 font-bold">${nameError}</p>` : ''}
                             </div>
@@ -278,7 +298,7 @@ export const renderProfilKaprodi = async (role: string) => {
                                     `}
                                 </div>
                                 <p class="text-[10px] text-gray-500 font-medium">Opsional. JPG/PNG/WEBP, maksimal 2 MB.</p>
-                                ${photoError ? `<p class="text-[10px] text-red-500 font-bold">${photoError}</p>` : ''}
+                                ${uploadFeedback(photoError, pendingPhotoFile, photoSize)}
                             </div>
                         </div>
 
@@ -305,8 +325,8 @@ export const renderProfilKaprodi = async (role: string) => {
                         ? 'Paraf ini dicetak sebagai paraf persetujuan Prodi pada surat mahasiswa program studi Anda, termasuk yang disetujui Sekprodi. Wajib diunggah: pengajuan tidak dapat disetujui sebelum paraf tersedia.'
                         : 'Paraf persetujuan Prodi pada surat memakai paraf Kaprodi program studi Anda. Pengajuan tidak dapat disetujui sebelum Kaprodi mengunggah paraf.')
                     :'Tanda tangan digunakan untuk dokumen yang memerlukan tanda tangan pribadi. Paraf persetujuan Prodi memakai paraf Kaprodi program studi mahasiswa.'}</p>
-                                ${isEditingData ? `<p class="text-[10px] text-gray-400 font-medium font-bold">* Format PNG transparan sangat disarankan</p>` : ''}
-                                ${signatureError ? `<p class="text-[10px] text-red-500 font-bold">${signatureError}</p>` : ''}
+                                <p class="text-[10px] text-gray-400 font-medium font-bold">* JPG/PNG/WEBP, maksimal 2 MB. PNG transparan sangat disarankan</p>
+                                ${uploadFeedback(signatureError, pendingSignatureFile, signatureSize)}
                             </div>
                         </div>
 
@@ -330,8 +350,8 @@ export const renderProfilKaprodi = async (role: string) => {
                                     ` : ''}
                                 </div>
                                 <p class="text-[10px] text-gray-500 font-medium">Opsional. Saat menandatangani pengajuan, Anda dapat memilih tanda tangan biasa atau tanda tangan dengan cap ini.</p>
-                                ${isEditingData ? `<p class="text-[10px] text-gray-400 font-medium font-bold">* JPG/PNG/WEBP, maksimal 2 MB. PNG transparan sangat disarankan</p>` : ''}
-                                ${stampedSignatureError ? `<p class="text-[10px] text-red-500 font-bold">${stampedSignatureError}</p>` : ''}
+                                <p class="text-[10px] text-gray-400 font-medium font-bold">* JPG/PNG/WEBP, maksimal 2 MB. PNG transparan sangat disarankan</p>
+                                ${uploadFeedback(stampedSignatureError, pendingStampedSignatureFile, stampedSignatureSize)}
                             </div>
                         </div>
                         ` : ''}
@@ -353,9 +373,7 @@ export const renderProfilKaprodi = async (role: string) => {
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0D9488" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                             Keamanan Akun
                         </h3>
-                        <button id="toggle-pwd-edit" class="text-teal-700 font-extrabold text-sm hover:text-teal-900 transition-colors px-3 py-1 rounded-lg hover:bg-teal-50">
-                            ${isEditingPassword ? 'Batal' : 'Edit'}
-                        </button>
+                        ${toggleEditButton('toggle-pwd-edit', isEditingPassword)}
                     </div>
 
                     ${!isEditingPassword ? `
@@ -442,7 +460,7 @@ export const renderProfilKaprodi = async (role: string) => {
                 return;
             }
             if (file.size > MAX_AKADEMIK_FOTO_BYTES) {
-                photoError = 'Ukuran foto maksimal 2 MB.';
+                photoError = fileTooLargeMessage(file.size, MAX_AKADEMIK_FOTO_BYTES);
                 input.value = '';
                 render();
                 return;
@@ -469,7 +487,7 @@ export const renderProfilKaprodi = async (role: string) => {
                 return;
             }
             if (file.size > MAX_AKADEMIK_FOTO_BYTES) {
-                signatureError = `Ukuran ${markLabel().toLowerCase()} maksimal 2 MB.`;
+                signatureError = fileTooLargeMessage(file.size, MAX_AKADEMIK_FOTO_BYTES);
                 input.value = '';
                 render();
                 return;
@@ -496,7 +514,7 @@ export const renderProfilKaprodi = async (role: string) => {
                 return;
             }
             if (file.size > MAX_AKADEMIK_FOTO_BYTES) {
-                stampedSignatureError = 'Ukuran tanda tangan dengan cap maksimal 2 MB.';
+                stampedSignatureError = fileTooLargeMessage(file.size, MAX_AKADEMIK_FOTO_BYTES);
                 input.value = '';
                 render();
                 return;

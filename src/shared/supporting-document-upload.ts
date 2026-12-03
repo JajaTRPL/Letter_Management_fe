@@ -5,6 +5,8 @@ import {
     renderFormSectionCard,
 } from './form-primitives';
 import { textClass } from './design-system';
+import type { SupportingDocumentMetadataMap } from './supporting-document-metadata';
+import { fileTooLargeMessage, formatBytes, uploadSizeInfoHtml } from './upload-size-info';
 
 const PDF_MIME_TYPE = 'application/pdf';
 
@@ -35,6 +37,8 @@ export interface SupportingDocumentUploadDefinition {
 
 export interface SupportingDocumentUploadState {
     existingValues: Record<string, string | null | undefined>;
+    /** Ukuran (byte) file tersimpan, dari metadata backend `size_bytes`. */
+    existingSizes: Record<string, number | null | undefined>;
     selectedFiles: Record<string, File | null | undefined>;
     errors: Record<string, string | undefined>;
 }
@@ -59,14 +63,23 @@ export interface SupportingDocumentUploadValidationResult {
 interface SupportingDocumentUploadIds {
     input: string;
     status: string;
+    size: string;
     error: string;
 }
 
 export function createSupportingDocumentUploadState(
     existingValues: SupportingDocumentUploadState['existingValues'] = {},
+    metadata?: SupportingDocumentMetadataMap | null,
 ): SupportingDocumentUploadState {
+    const existingSizes: SupportingDocumentUploadState['existingSizes'] = {};
+    for (const key of Object.keys(existingValues)) {
+        const size = existingValues[key] ? metadata?.[key]?.size_bytes : null;
+        if (typeof size === 'number' && size >= 0) existingSizes[key] = size;
+    }
+
     return {
         existingValues: { ...existingValues },
+        existingSizes,
         selectedFiles: {},
         errors: {},
     };
@@ -196,6 +209,7 @@ function renderUploadField(
         controlHtml: `
             <input id="${escapeFormAttribute(ids.input)}" name="${escapeFormAttribute(definition.inputName)}" type="file" accept="${escapeFormAttribute(`${definition.accept},.pdf`)}" ${disabled ? 'disabled' : ''} aria-describedby="${escapeFormAttribute(`${ids.status} ${ids.error}`)}" aria-invalid="${error ? 'true' : 'false'}" class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-l-lg file:border-0 file:bg-gray-200 file:text-gray-600 hover:file:bg-gray-300 border border-gray-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-100 focus:border-primary-teal disabled:cursor-not-allowed disabled:opacity-60">
             <p id="${escapeFormAttribute(ids.status)}" class="${textClass.helper} mt-2 break-words">${escapeFormHtml(status)}</p>
+            <p id="${escapeFormAttribute(ids.size)}" class="text-xs leading-snug mt-1" aria-live="polite">${uploadSizeInfo(definition, state)}</p>
         `,
     });
 }
@@ -206,7 +220,7 @@ function validateSelectedFile(definition: SupportingDocumentUploadDefinition, fi
         return `${definition.label} harus berupa file PDF.`;
     }
     if (file.size > definition.maxSizeBytes) {
-        return `Ukuran ${definition.label} maksimal ${formatFileSize(definition.maxSizeBytes)}.`;
+        return `${definition.label}: ${fileTooLargeMessage(file.size, definition.maxSizeBytes)}`;
     }
     return undefined;
 }
@@ -224,6 +238,19 @@ function uploadStatus(
     return definition.description ?? `Format: PDF, maks ${formatFileSize(definition.maxSizeBytes)}.`;
 }
 
+/** Baris ukuran: file dipilih > file tersimpan; kosong saat ada error. */
+function uploadSizeInfo(
+    definition: SupportingDocumentUploadDefinition,
+    state: SupportingDocumentUploadState,
+): string {
+    if (state.errors[definition.key]) return '';
+    return uploadSizeInfoHtml({
+        pendingSize: state.selectedFiles[definition.key]?.size ?? null,
+        savedSize: state.existingValues[definition.key] ? state.existingSizes[definition.key] ?? null : null,
+        maxBytes: definition.maxSizeBytes,
+    });
+}
+
 function updateUploadField(
     definition: SupportingDocumentUploadDefinition,
     state: SupportingDocumentUploadState,
@@ -231,11 +258,13 @@ function updateUploadField(
     const ids = uploadIds(definition);
     const input = document.getElementById(ids.input) as HTMLInputElement | null;
     const status = document.getElementById(ids.status);
+    const size = document.getElementById(ids.size);
     const error = document.getElementById(ids.error);
     const message = state.errors[definition.key];
 
     if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
     if (status) status.textContent = uploadStatus(definition, state);
+    if (size) size.innerHTML = uploadSizeInfo(definition, state);
     if (error) {
         error.textContent = message ?? '';
         error.classList.toggle('hidden', !message);
@@ -248,11 +277,11 @@ function uploadIds(definition: SupportingDocumentUploadDefinition): SupportingDo
     return {
         input: safeInput,
         status: `${safeInput}-status`,
+        size: `${safeInput}-size`,
         error: `${safeInput}-error`,
     };
 }
 
 function formatFileSize(bytes: number): string {
-    const megabytes = bytes / (1024 * 1024);
-    return `${Number.isInteger(megabytes) ? megabytes : megabytes.toFixed(1)} MB`;
+    return formatBytes(bytes);
 }

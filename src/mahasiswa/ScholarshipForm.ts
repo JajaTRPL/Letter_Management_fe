@@ -228,6 +228,7 @@ const renderScholarshipFormEditable = () => {
                 // markup to the step renderer.
                 supportingDocumentUploadState = createSupportingDocumentUploadState(
                     beasiswaExistingSupportingDocumentValues(formData),
+                    formData.supporting_documents,
                 );
                 const supportingDocumentsHtml = renderSupportingDocumentUploadSection(
                     BEASISWA_SUPPORTING_DOCUMENT_UPLOADS,

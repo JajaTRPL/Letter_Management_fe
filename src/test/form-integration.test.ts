@@ -160,7 +160,7 @@ describe('Surat Tugas Mahasiswa form integration', () => {
             'surat_pengantar_magang',
             createFormFile('too-large.pdf', 'application/pdf', 7.5 * 1024 * 1024 + 1),
         );
-        expect(m.warnings).toContain('Ukuran Surat Pengantar Magang maksimal 7.5 MB.');
+        expect(m.warnings.some((w: string) => w.startsWith('Surat Pengantar Magang: Ukuran file') && w.includes('melebihi batas 7,5 MB'))).toBe(true);
     });
 
     it('reopens draft metadata as safe filenames only', async () => {
@@ -189,6 +189,7 @@ describe('Surat Tugas Mahasiswa form integration', () => {
         const html = document.body.innerHTML;
         expect(html).toContain('File tersimpan: proposal aman.pdf');
         expect(html).toContain('File tersimpan: pengantar.pdf');
+        expect(document.getElementById('proposal_kegiatan_magang-size')?.textContent).toContain('File tersimpan: 1 KB dari maks 7,5 MB');
         expect(html).not.toContain('attachment://');
         expect(html).not.toContain('/api/storage');
         expect(html).not.toContain('/storage/');

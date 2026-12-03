@@ -169,7 +169,7 @@ describe('Surat Pengantar Magang Mahasiswa form integration', () => {
             'proposal_kegiatan_magang',
             createFormFile('too-large.pdf', 'application/pdf', 15 * 1024 * 1024 + 1),
         );
-        expect(m.warnings).toContain('Ukuran Proposal Kegiatan Magang maksimal 15 MB.');
+        expect(m.warnings.some((w: string) => w.startsWith('Proposal Kegiatan Magang: Ukuran file') && w.includes('melebihi batas 15 MB'))).toBe(true);
     });
 
     it('reopens draft metadata as a safe filename only', async () => {

@@ -233,3 +233,39 @@
   }
 }
 
+
+/* Profil mahasiswa: tombol Edit di kanan atas section (sejajar judul, kiri chevron) */
+.profile-section-edit-slot {
+  position: absolute;
+  top: 2rem;             /* = padding p-8 section */
+  right: 4.5rem;         /* padding 2rem + chevron 22px + jarak */
+  height: 1.75rem;       /* = tinggi baris judul text-lg */
+  display: flex;
+  align-items: center;
+  z-index: 1;
+}
+
+.profile-section:has(.profile-section-edit-slot) .profile-section-header > span:first-child {
+  margin-right: 6.5rem;
+}
+
+/* Profil mahasiswa: field terkunci (belum klik Edit) tampil abu-abu, tanpa efek fokus teal.
+   Sengaja di luar @layer agar menang dari utility focus:ring / focus:border Tailwind. */
+.profile-section input[readonly]:not([type="file"]),
+.profile-section textarea[readonly],
+.profile-section select:disabled,
+.profile-section input:disabled:not([type="file"]) {
+  background-color: var(--color-gray-100);
+  color: var(--color-gray-500);
+  border-color: var(--color-gray-200);
+  cursor: not-allowed;
+  caret-color: transparent;
+}
+
+.profile-section input[readonly]:not([type="file"]):focus,
+.profile-section textarea[readonly]:focus,
+.profile-section select:disabled:focus {
+  border-color: var(--color-gray-200);
+  box-shadow: none;
+  outline: none;
+}

@@ -175,6 +175,7 @@ export const renderSuratTugasForm = async () => {
             formData = mapApplicationData(draftData.application);
             supportingDocumentUploadState = createSupportingDocumentUploadState(
                 suratTugasExistingSupportingDocumentValues(draftData.application),
+                draftData.application.supporting_documents,
             );
         }
 
@@ -653,6 +654,7 @@ const saveDraft = async () => {
         formData = mapApplicationData(payload.application);
         supportingDocumentUploadState = createSupportingDocumentUploadState(
             suratTugasExistingSupportingDocumentValues(payload.application),
+            payload.application.supporting_documents,
         );
         return true;
     } catch (error) {

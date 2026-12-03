@@ -185,6 +185,7 @@ export const renderSuratPengantarMagangForm = async () => {
             formData = mapApplicationData(draftData.application);
             supportingDocumentUploadState = createSupportingDocumentUploadState(
                 magangExistingSupportingDocumentValues(draftData.application),
+                draftData.application.supporting_documents,
             );
         }
 
@@ -725,6 +726,7 @@ const saveDraft = async () => {
         formData = mapApplicationData(payload.application);
         supportingDocumentUploadState = createSupportingDocumentUploadState(
             magangExistingSupportingDocumentValues(payload.application),
+            payload.application.supporting_documents,
         );
         return true;
     } catch (error) {

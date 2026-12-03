@@ -13,6 +13,7 @@ import { createKeluargaController } from './logic/SectionKeluargaController';
 import { SectionSaudaraController } from './logic/SectionSaudaraController';
 import { SectionBeasiswaController } from './logic/SectionBeasiswaController';
 import { attachRupiahFormatter } from '../../shared/formatters';
+import { bindUploadInput, renderSavedUpload, resetUpload } from './logic/ProfileUploadInfo';
 
 let beforeUnloadHandler: ((e: BeforeUnloadEvent) => void) | null = null;
 let hasUnsavedChanges = false;
@@ -634,6 +635,10 @@ export const initProfilMahasiswaLogic = () => {
         if (!container || !sectionName || !sections[sectionName]) return;
 
         sections[sectionName].restoreSnapshot(formSnapshot[sectionName]);
+        if (sectionName === 'detail') {
+            resetUpload('foto');
+            resetUpload('ttd');
+        }
 
         hasUnsavedChanges = false;
         activeSectionId = null;
@@ -800,14 +805,7 @@ export const initProfilMahasiswaLogic = () => {
                         void loadProtectedImageObjectUrl(profile.pas_foto_path).then((objectUrl) => {
                             revokeProtectedImageObjectUrl(pasFotoObjectUrl);
                             pasFotoObjectUrl = objectUrl;
-                            const container = document.getElementById('preview-foto-container');
-                            if (container) {
-                                if (objectUrl) {
-                                    container.innerHTML = `<img src="${objectUrl}" class="h-10 w-10 object-cover rounded-lg border border-gray-200"> <span class="text-xs text-teal-600 font-bold italic">Tersimpan</span>`;
-                                } else {
-                                    container.innerHTML = `<span class="text-xs text-gray-500 font-medium italic">Tersimpan, namun preview tidak tersedia.</span>`;
-                                }
-                            }
+                            void renderSavedUpload('foto', objectUrl);
                         });
                         // Load a separate object URL for the header avatar so the
                         // preview lifecycle (revoked on re-render) doesn't yank the
@@ -827,14 +825,7 @@ export const initProfilMahasiswaLogic = () => {
                         void loadProtectedImageObjectUrl(profile.tanda_tangan_path).then((objectUrl) => {
                             revokeProtectedImageObjectUrl(tandaTanganObjectUrl);
                             tandaTanganObjectUrl = objectUrl;
-                            const container = document.getElementById('preview-ttd-container');
-                            if (container) {
-                                if (objectUrl) {
-                                    container.innerHTML = `<img src="${objectUrl}" class="h-10 w-20 object-contain rounded-lg border border-gray-200 bg-gray-50"> <span class="text-xs text-teal-600 font-bold italic">Tersimpan</span>`;
-                                } else {
-                                    container.innerHTML = `<span class="text-xs text-gray-500 font-medium italic">Tersimpan, namun preview tidak tersedia.</span>`;
-                                }
-                            }
+                            void renderSavedUpload('ttd', objectUrl);
                         });
                     }
                     formatProfileNumericFields();
@@ -890,23 +881,8 @@ export const initProfilMahasiswaLogic = () => {
     document.getElementById('ibu_status')?.addEventListener('change', updateVisibility);
 
     // Image Previews
-    const handleImagePreview = (inputId: string, containerId: string) => {
-        const input = document.getElementById(inputId) as HTMLInputElement;
-        const container = document.getElementById(containerId);
-        if (input && container) {
-            input.addEventListener('change', () => {
-                if (input.files && input.files[0]) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        container.innerHTML = `<img src="${e.target?.result}" class="${inputId === 'input-foto' ? 'h-10 w-10 object-cover' : 'h-10 w-20 object-contain'} rounded-lg border border-gray-200"> <span class="text-xs text-teal-600 font-bold italic">Terpilih</span>`;
-                    };
-                    reader.readAsDataURL(input.files[0]);
-                }
-            });
-        }
-    };
-    handleImagePreview('input-foto', 'preview-foto-container');
-    handleImagePreview('input-ttd', 'preview-ttd-container');
+    bindUploadInput('foto');
+    bindUploadInput('ttd');
 
     const showOCCModal = (onReload: () => void, onForceSave: () => void, onCancel: () => void) => {
         if (document.getElementById('occ-modal-overlay')) return;

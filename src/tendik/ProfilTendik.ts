@@ -3,6 +3,7 @@ import { showSuccess, showError } from '../shared/toast';
 import { renderLogin } from '../login/Login';
 import { apiFetch, loadProtectedImageObjectUrl, revokeProtectedImageObjectUrl } from '../shared/api-client';
 import { getAssignedTaskLabel } from '../shared/letter-workflow';
+import { fileTooLargeMessage, getObjectUrlSize, uploadErrorInfoHtml, uploadSizeInfoHtml } from '../shared/upload-size-info';
 
 const MAX_FOTO_PROFIL_BYTES = 2 * 1024 * 1024; // matches backend `image|max:2048` for non-mahasiswa
 const FOTO_PROFIL_MIME_RE = /^image\/(jpeg|jpg|png|webp)$/i;
@@ -141,6 +142,13 @@ export const renderProfilTendik = (role: string) => {
     let pendingPhotoFile: File | null = null;
     let pendingPhotoPreviewUrl: string | null = null;
     let photoError = '';
+    let currentPhotoSize: number | null = null;
+
+    const setCurrentPhoto = async (objectUrl: string | null) => {
+        revokeProtectedImageObjectUrl(currentPhotoObjectUrl);
+        currentPhotoObjectUrl = objectUrl;
+        currentPhotoSize = await getObjectUrlSize(objectUrl);
+    };
 
     const styleBlock = `
         <style>
@@ -151,8 +159,14 @@ export const renderProfilTendik = (role: string) => {
     const renderFotoProfilField = () => {
         const previewSrc = pendingPhotoPreviewUrl || currentPhotoObjectUrl;
         const errorBlock = photoError
-            ? `<p class="text-[10px] text-red-500 mt-1.5 font-bold">${escapeHtml(photoError)}</p>`
+            ? `<p class="text-[11px] leading-snug mt-1.5">${uploadErrorInfoHtml(escapeHtml(photoError))}</p>`
             : '';
+        const sizeInfo = photoError ? '' : uploadSizeInfoHtml({
+            pendingSize: pendingPhotoFile?.size ?? null,
+            savedSize: currentPhotoSize,
+            maxBytes: MAX_FOTO_PROFIL_BYTES,
+        });
+        const sizeInfoBlock = sizeInfo ? `<p class="text-[11px] leading-snug">${sizeInfo}</p>` : '';
 
         if (!isEditingData) {
             return `
@@ -162,7 +176,10 @@ export const renderProfilTendik = (role: string) => {
                             ? `<img src="${escapeHtml(previewSrc)}" alt="Foto Profil" class="w-full h-full object-cover">`
                             : `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`}
                     </div>
-                    <span class="text-sm text-gray-500 italic">${previewSrc ? 'Tersimpan' : 'Belum ada Foto Profil'}</span>
+                    <div class="flex flex-col gap-0.5">
+                        <span class="text-sm text-gray-500 italic">${previewSrc ? 'Tersimpan' : 'Belum ada Foto Profil'}</span>
+                        ${sizeInfoBlock}
+                    </div>
                 </div>
             `;
         }
@@ -182,6 +199,7 @@ export const renderProfilTendik = (role: string) => {
                     </label>
                 </div>
                 <p class="text-[10px] text-gray-500 font-medium">Opsional. JPG/PNG/WEBP, maksimal 2 MB.</p>
+                ${sizeInfoBlock}
                 ${errorBlock}
             </div>
         `;
@@ -190,7 +208,7 @@ export const renderProfilTendik = (role: string) => {
     const renderDataFields = () => {
         // Editable field styling vs. always-readonly (identity / account-managed) styling.
         const editableInputClass = "w-full bg-white border border-gray-300 px-4 py-2 rounded-lg text-sm text-gray-700 focus:ring-2 focus:ring-teal-500 outline-none transition-all";
-        const inlineReadonlyClass = "w-full bg-[#E5E7EB]/50 border border-transparent px-4 py-2 rounded-lg text-sm text-gray-500 font-medium cursor-default focus:outline-none";
+        const inlineReadonlyClass = "w-full bg-[#E5E7EB]/50 border border-transparent px-4 py-2 rounded-lg text-sm text-gray-500 font-medium cursor-not-allowed caret-transparent focus:outline-none focus:ring-0";
         const lockedInputClass = "w-full bg-[#E5E7EB]/50 border border-transparent pl-10 pr-4 py-2 rounded-lg text-sm text-gray-500 font-medium cursor-not-allowed";
         const lockIcon = `<span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>`;
         const errorTextClass = "text-[10px] text-red-500 mt-1.5 font-bold";
@@ -362,10 +380,10 @@ export const renderProfilTendik = (role: string) => {
         if (pwdContainer) pwdContainer.innerHTML = renderPasswordFields();
 
         const dataEditBtn = document.getElementById('edit-data-btn');
-        if (dataEditBtn) dataEditBtn.style.display = isEditingData ? 'none' : 'block';
+        if (dataEditBtn) dataEditBtn.style.display = isEditingData ? 'none' : '';
 
         const pwdEditBtn = document.getElementById('edit-pwd-btn');
-        if (pwdEditBtn) pwdEditBtn.style.display = isEditingPassword ? 'none' : 'block';
+        if (pwdEditBtn) pwdEditBtn.style.display = isEditingPassword ? 'none' : '';
 
         attachDynamicListeners();
     };
@@ -434,14 +452,11 @@ export const renderProfilTendik = (role: string) => {
             pendingPhotoPreviewUrl = null;
             if (newPhotoPath) {
                 localStorage.setItem('auth_photo', newPhotoPath);
-                void loadProtectedImageObjectUrl(newPhotoPath).then((objectUrl) => {
-                    revokeProtectedImageObjectUrl(currentPhotoObjectUrl);
-                    currentPhotoObjectUrl = objectUrl;
-                    updateUI();
-                });
+                void loadProtectedImageObjectUrl(newPhotoPath)
+                    .then(setCurrentPhoto)
+                    .then(updateUI);
             } else {
-                revokeProtectedImageObjectUrl(currentPhotoObjectUrl);
-                currentPhotoObjectUrl = null;
+                void setCurrentPhoto(null);
             }
             isEditingData = false;
             showToast('Profil Berhasil Disimpan');
@@ -487,7 +502,7 @@ export const renderProfilTendik = (role: string) => {
                 return;
             }
             if (file.size > MAX_FOTO_PROFIL_BYTES) {
-                photoError = 'Ukuran foto maksimal 2 MB.';
+                photoError = fileTooLargeMessage(file.size, MAX_FOTO_PROFIL_BYTES);
                 input.value = '';
                 updateUI();
                 return;
@@ -529,7 +544,10 @@ export const renderProfilTendik = (role: string) => {
             <div class="bg-white rounded-[20px] p-8 border border-gray-100 shadow-sm mb-6">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-lg font-bold text-gray-800">Informasi Data Diri</h3>
-                    <button id="edit-data-btn" class="text-teal-700 font-bold text-sm hover:text-teal-900 transition-colors">Edit</button>
+                    <button id="edit-data-btn" type="button" class="btn-primary-outline">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        Edit
+                    </button>
                 </div>
                 <div id="data-form-container">
                     ${renderDataFields()}
@@ -539,7 +557,10 @@ export const renderProfilTendik = (role: string) => {
             <div class="bg-white rounded-[20px] p-8 border border-gray-100 shadow-sm mb-12">
                 <div class="flex justify-between items-center mb-6">
                     <h3 class="text-lg font-bold text-gray-800">Keamanan Akun</h3>
-                    <button id="edit-pwd-btn" class="text-teal-700 font-bold text-sm hover:text-teal-900 transition-colors">Lihat</button>
+                    <button id="edit-pwd-btn" type="button" class="btn-primary-outline">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Lihat
+                    </button>
                 </div>
                 <div id="pwd-form-container">
                     ${renderPasswordFields()}
@@ -592,9 +613,7 @@ export const renderProfilTendik = (role: string) => {
             const photoPath = data?.profile?.pas_foto_path ?? null;
             if (photoPath) {
                 localStorage.setItem('auth_photo', photoPath);
-                const objectUrl = await loadProtectedImageObjectUrl(photoPath);
-                revokeProtectedImageObjectUrl(currentPhotoObjectUrl);
-                currentPhotoObjectUrl = objectUrl;
+                await setCurrentPhoto(await loadProtectedImageObjectUrl(photoPath));
             }
             updateUI();
         } catch (e) {

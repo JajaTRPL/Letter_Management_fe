@@ -89,7 +89,21 @@ describe('supporting-document-upload', () => {
         mount([definition('proposal')]);
         select('proposal', file('too-large.pdf', 'application/pdf', 2 * 1024 * 1024 + 1));
 
-        expect(document.getElementById('proposal-error')?.textContent).toContain('maksimal 2 MB');
+        const error = document.getElementById('proposal-error')?.textContent ?? '';
+        expect(error).toContain('terlalu besar');
+        expect(error).toContain('melebihi batas 2 MB');
+        expect(error).toContain('kelebihan 1 B');
+        expect(document.getElementById('proposal-size')?.textContent).toBe('');
+    });
+
+    it('shows the selected file size against the per-document limit', () => {
+        mount([definition('proposal')]);
+        select('proposal', file('ok.pdf', 'application/pdf', 512 * 1024));
+
+        const info = document.getElementById('proposal-size')?.textContent ?? '';
+        expect(info).toContain('Ukuran file: 512 KB');
+        expect(info).toContain('dari maks 2 MB');
+        expect(info).toContain('aman diunggah');
     });
 
     it('requires a configured upload unless a selected or existing document is present', () => {

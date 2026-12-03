@@ -151,7 +151,7 @@ describe('Surat Permohonan Beasiswa Mahasiswa form integration (CP5D)', () => {
         expect(m.toasts).toContain('Transkrip Nilai harus berupa file PDF.');
 
         selectFormFile('transkrip_nilai', createFormFile('big.pdf', 'application/pdf', 5 * 1024 * 1024 + 1));
-        expect(m.toasts).toContain('Ukuran Transkrip Nilai maksimal 5 MB.');
+        expect(m.toasts.some((t: string) => t.startsWith('Transkrip Nilai: Ukuran file') && t.includes('melebihi batas 5 MB'))).toBe(true);
 
         selectFormFile('transkrip_nilai', createFormFile('transkrip.pdf'));
         expect(document.getElementById('transkrip_nilai-status')?.textContent).toContain('transkrip.pdf');
