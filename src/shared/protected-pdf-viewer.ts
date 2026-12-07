@@ -39,11 +39,15 @@ type ProtectedPdfViewerCopy = {
     title: string;
     subtitle: string;
     loading: string;
+    /** Show a "Download" button that saves the already-loaded PDF. */
+    downloadable?: boolean;
 };
 
 type AttachProtectedPdfViewerOptions = {
     rootId: string;
     endpointUrl: string;
+    /** File name used by the download button (rendered only when `downloadable`). */
+    downloadFileName?: string;
     defaultScale?: number;
     minScale?: number;
     maxScale?: number;
@@ -89,6 +93,16 @@ export function renderProtectedPdfViewer(rootId: string, copy: ProtectedPdfViewe
                     <span data-pdf-scale class="text-xs font-bold text-gray-500 min-w-[44px] text-center">120%</span>
                     <button type="button" data-pdf-zoom-in disabled class="w-8 h-8 rounded-lg border border-gray-200 text-sm font-black text-gray-600 hover:border-teal-800/30 hover:text-teal-800 disabled:opacity-40 disabled:cursor-not-allowed" title="Perbesar">+</button>
                     <button type="button" data-pdf-reset disabled class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold text-gray-600 hover:border-teal-800/30 hover:text-teal-800 disabled:opacity-40 disabled:cursor-not-allowed">Reset</button>
+                    ${copy.downloadable ? `
+                    <span class="hidden sm:block w-px h-5 bg-gray-200"></span>
+                    <button type="button" data-pdf-download disabled class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-800 text-xs font-bold text-white hover:bg-teal-900 disabled:opacity-40 disabled:cursor-not-allowed" title="Unduh PDF">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download
+                    </button>` : ''}
                 </div>
             </div>
             <div class="relative bg-gray-100 overflow-auto" style="height: clamp(1200px, 100vh, 1700px);">
@@ -131,8 +145,11 @@ export function attachProtectedPdfViewer(options: AttachProtectedPdfViewerOption
     const resetBtn = root.querySelector<HTMLButtonElement>('[data-pdf-reset]');
     const pageEl = root.querySelector<HTMLElement>('[data-pdf-page]');
     const scaleEl = root.querySelector<HTMLElement>('[data-pdf-scale]');
+    const downloadBtn = root.querySelector<HTMLButtonElement>('[data-pdf-download]');
 
     if (!canvas || !loading || !errorEl) return () => undefined;
+
+    let pdfBlob: Blob | null = null;
 
     const defaultScale = options.defaultScale ?? DEFAULT_SCALE;
     const minScale = options.minScale ?? MIN_SCALE;
@@ -194,6 +211,7 @@ export function attachProtectedPdfViewer(options: AttachProtectedPdfViewerOption
             if (zoomInBtn) zoomInBtn.disabled = scale >= maxScale;
             if (resetBtn) resetBtn.disabled = scale === defaultScale;
         }
+        if (downloadBtn) downloadBtn.disabled = !loaded || !pdfBlob;
         if (pageEl) pageEl.textContent = loaded ? `${page} / ${pages}` : '- / -';
         if (scaleEl) scaleEl.textContent = `${Math.round(scale * 100)}%`;
     };
@@ -269,6 +287,7 @@ export function attachProtectedPdfViewer(options: AttachProtectedPdfViewerOption
 
     const loadPdf = async () => {
         const currentRequestId = ++requestId;
+        pdfBlob = null;
         showLoading();
         destroyPdf();
 
@@ -294,6 +313,12 @@ export function attachProtectedPdfViewer(options: AttachProtectedPdfViewerOption
 
             const arrayBuffer = await response.arrayBuffer();
             if (currentRequestId !== requestId) return;
+
+            // Keep a copy for the download button before PDF.js takes (and may
+            // detach) the buffer.
+            if (downloadBtn) {
+                pdfBlob = new Blob([arrayBuffer.slice(0)], { type: 'application/pdf' });
+            }
 
             const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
             if (currentRequestId !== requestId) {
@@ -354,9 +379,23 @@ export function attachProtectedPdfViewer(options: AttachProtectedPdfViewerOption
         void renderPage(requestId);
     });
 
+    downloadBtn?.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (!pdfBlob) return;
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = options.downloadFileName || 'surat.pdf';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
     void loadPdf();
 
     return () => {
+        pdfBlob = null;
         requestId += 1;
         destroyPdf();
         setControls(false);

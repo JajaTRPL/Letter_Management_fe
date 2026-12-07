@@ -14,6 +14,7 @@ import {
     type LetterRetentionUiState,
 } from './retention-state';
 import { showError, showSuccess, showWarning } from './toast';
+import { LETTER_WORKFLOW_STATUS } from './letter-workflow';
 
 export type ReviewerShellRow = {
     label: string;
@@ -39,6 +40,8 @@ export type ReviewerShellGeneratedPreview = {
     title: string;
     subtitle: string;
     loading?: string;
+    /** Overrides the default download file name (used once the letter is completed). */
+    downloadFileName?: string;
 };
 
 export type ReviewerShellModalField = {
@@ -215,7 +218,8 @@ export async function renderReviewerShell<Application>(
         const generatedPreview = canPreviewGeneratedDocumentForRetention(view.workflowStatus, view.retentionSummary)
             ? view.generatedPreview
             : undefined;
-        const content = renderReviewerShellContent(view, supportingDocuments, retentionState, generatedPreview);
+        const previewDownloadable = view.workflowStatus === LETTER_WORKFLOW_STATUS.COMPLETED;
+        const content = renderReviewerShellContent(view, supportingDocuments, retentionState, generatedPreview, previewDownloadable);
 
         renderDashboardLayout('Review Dokumen', content, adapter.role, adapter.activePage);
 
@@ -240,6 +244,7 @@ export async function renderReviewerShell<Application>(
             cleanupCallbacks.push(attachProtectedPdfViewer({
                 rootId: generatedPreview.rootId,
                 endpointUrl: generatedPreview.endpointUrl,
+                downloadFileName: previewDownloadable ? previewDownloadFileName(generatedPreview, view) : undefined,
             }));
         }
 
@@ -331,6 +336,7 @@ function renderReviewerShellContent(
     supportingDocuments: readonly SupportingDocumentDescriptor[],
     retentionState: LetterRetentionUiState,
     generatedPreview?: ReviewerShellGeneratedPreview,
+    previewDownloadable = false,
 ): string {
     return `
         <div class="w-full max-w-5xl mx-auto pb-20 animate-fade-in space-y-6" data-reviewer-shell>
@@ -341,7 +347,7 @@ function renderReviewerShellContent(
             ${renderSupportingDocumentsCard(view, supportingDocuments, retentionState)}
             ${renderNoticesCard(view.notices)}
             ${(view.sections || []).map(renderSectionCard).join('')}
-            ${renderGeneratedPreviewCard(generatedPreview)}
+            ${renderGeneratedPreviewCard(generatedPreview, previewDownloadable)}
             ${renderActionCard(view)}
         </div>
         ${(view.actions || []).map((action) => renderActionModal(action.modal)).join('')}
@@ -457,7 +463,22 @@ function renderSectionCard(section: ReviewerShellSection): string {
     `;
 }
 
-function renderGeneratedPreviewCard(preview?: ReviewerShellGeneratedPreview): string {
+function previewDownloadFileName(preview: ReviewerShellGeneratedPreview, view: ReviewerShellView): string {
+    if (preview.downloadFileName) return preview.downloadFileName;
+    const slugify = (value: string): string => value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    const letterSlug = slugify(preview.title.replace(/^pratinjau\s+/i, '')) || 'surat';
+    // NIM like "23/520060/SV/23204" -> "23-520060-SV-23204" (keep original casing).
+    const nimRaw = view.profileRows.find((row) => row.label === 'NIM')?.value ?? '';
+    const nim = nimRaw
+        .replace(/[^A-Za-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    return nim ? `${letterSlug}-${nim}.pdf` : `${letterSlug}.pdf`;
+}
+
+function renderGeneratedPreviewCard(preview?: ReviewerShellGeneratedPreview, downloadable = false): string {
     if (!preview) return '';
     return `
         <div class="${surfaceClass('section', 'overflow-hidden text-sm')}">
@@ -467,6 +488,7 @@ function renderGeneratedPreviewCard(preview?: ReviewerShellGeneratedPreview): st
                     title: preview.title,
                     subtitle: preview.subtitle,
                     loading: preview.loading ?? 'Memuat pratinjau surat...',
+                    downloadable,
                 })}
             </div>
         </div>
