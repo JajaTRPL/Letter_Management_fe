@@ -14,7 +14,6 @@ import {
     type LetterRetentionUiState,
 } from './retention-state';
 import { showError, showSuccess, showWarning } from './toast';
-import { LETTER_WORKFLOW_STATUS } from './letter-workflow';
 
 export type ReviewerShellRow = {
     label: string;
@@ -40,7 +39,7 @@ export type ReviewerShellGeneratedPreview = {
     title: string;
     subtitle: string;
     loading?: string;
-    /** Overrides the default download file name (used once the letter is completed). */
+    /** Overrides the default download file name for the preview's Download button. */
     downloadFileName?: string;
 };
 
@@ -218,7 +217,10 @@ export async function renderReviewerShell<Application>(
         const generatedPreview = canPreviewGeneratedDocumentForRetention(view.workflowStatus, view.retentionSummary)
             ? view.generatedPreview
             : undefined;
-        const previewDownloadable = view.workflowStatus === LETTER_WORKFLOW_STATUS.COMPLETED;
+        // Reviewers can download the generated PDF at any stage that has a
+        // preview, so tendik is not blocked if the student never finishes
+        // the final step.
+        const previewDownloadable = Boolean(generatedPreview);
         const content = renderReviewerShellContent(view, supportingDocuments, retentionState, generatedPreview, previewDownloadable);
 
         renderDashboardLayout('Review Dokumen', content, adapter.role, adapter.activePage);
