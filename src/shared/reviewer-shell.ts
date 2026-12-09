@@ -110,25 +110,31 @@ export const APPROVE_ACTION_CONFIRM_CLASS = 'bg-teal-800 text-white hover:bg-tea
  * with the department stamp (uploaded by the Kadep under Profil > "Tanda
  * Tangan dengan Cap"). Sent as `signature_variant`; the backend falls back to
  * the regular signature when the field is absent.
+ *
+ * `stampedOnly` hides the regular option so the letter is always signed with
+ * the stamped signature (used by letter types that must carry the stamp).
  */
-export function kadepSignatureChoice(idPrefix: string): ReviewerShellModalChoice {
+export function kadepSignatureChoice(
+    idPrefix: string,
+    options: { stampedOnly?: boolean } = {},
+): ReviewerShellModalChoice {
+    const regularOption: ReviewerShellModalChoiceOption = {
+        value: 'default',
+        label: 'Tanda tangan biasa',
+        description: 'Menggunakan tanda tangan Kadep tanpa cap.',
+    };
+    const stampedOption: ReviewerShellModalChoiceOption = {
+        value: 'stamped',
+        label: 'Tanda tangan dengan cap',
+        description: 'Menggunakan tanda tangan Kadep yang sudah dibubuhi cap departemen.',
+    };
+
     return {
         id: `${idPrefix}-signature-variant`,
         payloadKey: 'signature_variant',
         label: 'Jenis Tanda Tangan Kadep',
-        defaultValue: 'default',
-        options: [
-            {
-                value: 'default',
-                label: 'Tanda tangan biasa',
-                description: 'Menggunakan tanda tangan Kadep tanpa cap.',
-            },
-            {
-                value: 'stamped',
-                label: 'Tanda tangan dengan cap',
-                description: 'Menggunakan tanda tangan Kadep yang sudah dibubuhi cap departemen.',
-            },
-        ],
+        defaultValue: options.stampedOnly ? 'stamped' : 'default',
+        options: options.stampedOnly ? [stampedOption] : [regularOption, stampedOption],
         helper: 'Tanda tangan dengan cap harus sudah diunggah Kadep di menu Profil.',
     };
 }

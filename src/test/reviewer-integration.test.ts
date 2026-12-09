@@ -200,23 +200,14 @@ describe('Surat Tugas reviewer (Akademik)', () => {
         expect(hasElement('surat-tugas-nomor-surat')).toBe(false);
     });
 
-    it('Departemen approval offers the Kadep signature choice and defaults to the regular signature', async () => {
+    it('Departemen approval offers only the stamped Kadep signature and sends it', async () => {
         setAuthRole('akademik', 'kadep');
         m.detailJson = suratTugasDetail({ status: 'Approved_Kaprodi' });
         await renderReviewSuratTugasAkademik(7);
         expect(hasElement('surat-tugas-akademik-signature-variant')).toBe(true);
+        const radios = document.getElementsByName('surat-tugas-akademik-signature-variant');
+        expect(Array.from(radios).map((r) => (r as HTMLInputElement).value)).toEqual(['stamped']);
         clickById('surat-tugas-akademik-approve-btn');
-        clickById('surat-tugas-akademik-confirm-approve');
-        await flush();
-        expect(payloadOf(patch('approve'))).toEqual({ signature_variant: 'default' });
-    });
-
-    it('Departemen approval sends the stamped signature choice when selected', async () => {
-        setAuthRole('akademik', 'kadep');
-        m.detailJson = suratTugasDetail({ status: 'Approved_Kaprodi' });
-        await renderReviewSuratTugasAkademik(7);
-        clickById('surat-tugas-akademik-approve-btn');
-        (document.getElementById('surat-tugas-akademik-signature-variant-1') as HTMLInputElement).checked = true;
         clickById('surat-tugas-akademik-confirm-approve');
         await flush();
         expect(payloadOf(patch('approve'))).toEqual({ signature_variant: 'stamped' });

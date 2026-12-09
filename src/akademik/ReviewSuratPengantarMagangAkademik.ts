@@ -136,7 +136,7 @@ function createApproveAction(
                 classes: 'bg-amber-50 border border-amber-100 text-amber-900',
             }],
             summaryRows: magangActionSummaryRows(app, identity),
-            choices: isDepartmentStage ? [kadepSignatureChoice('magang-akademik')] : undefined,
+            choices: isDepartmentStage ? [kadepSignatureChoice('magang-akademik', { stampedOnly: true })] : undefined,
         },
     };
 }

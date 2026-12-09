@@ -136,7 +136,7 @@ function createApproveAction(
                 classes: 'bg-amber-50 border border-amber-100 text-amber-900',
             }],
             summaryRows: suratTugasActionSummaryRows(app, identity),
-            choices: isDepartmentStage ? [kadepSignatureChoice('surat-tugas-akademik')] : undefined,
+            choices: isDepartmentStage ? [kadepSignatureChoice('surat-tugas-akademik', { stampedOnly: true })] : undefined,
         },
     };
 }

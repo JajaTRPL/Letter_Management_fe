@@ -130,7 +130,7 @@ function createApproveAction(
                 classes: 'bg-amber-50 border border-amber-100 text-amber-900',
             }],
             summaryRows: skaActionSummaryRows(app, identity),
-            choices: isDepartmentStage ? [kadepSignatureChoice('aktif-akademik')] : undefined,
+            choices: isDepartmentStage ? [kadepSignatureChoice('aktif-akademik', { stampedOnly: true })] : undefined,
         },
     };
 }
