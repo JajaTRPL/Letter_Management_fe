@@ -126,7 +126,7 @@ function createApproveAction(
                 classes: 'bg-amber-50 border border-amber-100 text-amber-900',
             }],
             summaryRows: beasiswaActionSummaryRows(identity),
-            choices: isDepartmentStage ? [kadepSignatureChoice('scholarship-akademik')] : undefined,
+            choices: isDepartmentStage ? [kadepSignatureChoice('scholarship-akademik', { stampedOnly: true })] : undefined,
         },
     };
 }
