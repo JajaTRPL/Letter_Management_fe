@@ -34,12 +34,12 @@ export const SectionBeasiswaController: SectionController = {
             snapshot.forEach((b: any) => {
                 const tr = document.createElement('tr');
                 tr.innerHTML = `
-                    <td class="px-6 py-4 font-medium text-gray-800"><input type="text" value="${b.nama_beasiswa || ''}" placeholder="Nama Beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-                    <td class="px-6 py-4"><input type="text" value="${b.periode || ''}" placeholder="Tahun/Semester" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                    <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" value="${b.nama_beasiswa || ''}" placeholder="Nama Beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                    <td class="px-6 py-4"><input type="text" maxlength="255" value="${b.periode || ''}" placeholder="Tahun/Semester" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
                     <td class="px-6 py-4">
                         <div class="relative">
                             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm font-bold">Rp</span>
-                            <input type="text" value="${b.jumlah || ''}" class="input-ribuan w-full pl-9 pr-3 py-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold" placeholder="0">
+                            <input type="text" maxlength="255" value="${b.jumlah || ''}" class="input-ribuan w-full pl-9 pr-3 py-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold" placeholder="0">
                         </div>
                     </td>
                     <td class="px-6 py-4">

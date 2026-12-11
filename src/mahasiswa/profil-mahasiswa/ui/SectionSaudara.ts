@@ -32,8 +32,8 @@ export const renderSectionSaudara = () => `
                         </thead>
                         <tbody id="saudara-tbody" class="divide-y divide-gray-100 text-sm">
                             <tr>
-                                <td class="px-6 py-4 font-medium text-gray-800"><input type="text" placeholder="Nama saudara" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
-                                <td class="px-6 py-4"><input type="text" placeholder="Pekerjaan/Sekolah" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
+                                <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" placeholder="Nama saudara" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
+                                <td class="px-6 py-4"><input type="text" maxlength="255" placeholder="Pekerjaan/Sekolah" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
                                 <td class="px-6 py-4">
                                     <select class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none">
                                         <option>Belum Kawin</option>

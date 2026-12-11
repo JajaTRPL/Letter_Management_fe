@@ -51,6 +51,8 @@ export type ReviewerShellModalField = {
     placeholder: string;
     helper?: string;
     requiredMessage: string;
+    /** Defaults mirror the backend rules: nomor surat max:100, catatan max:2000. */
+    maxLength?: number;
 };
 
 export type ReviewerShellModalChoiceOption = {
@@ -570,8 +572,8 @@ function renderModalNotice(notice: ReviewerShellModalNotice): string {
 function renderModalField(field: ReviewerShellModalField): string {
     const commonClass = 'w-full px-5 py-4 bg-white border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all text-sm';
     const input = field.type === 'textarea'
-        ? `<textarea id="${escapeReviewerShellHtml(field.id)}" rows="4" placeholder="${escapeReviewerShellHtml(field.placeholder)}" class="${commonClass} resize-none"></textarea>`
-        : `<input id="${escapeReviewerShellHtml(field.id)}" type="text" placeholder="${escapeReviewerShellHtml(field.placeholder)}" class="${commonClass} font-medium">`;
+        ? `<textarea id="${escapeReviewerShellHtml(field.id)}" rows="4" maxlength="${field.maxLength ?? 2000}" placeholder="${escapeReviewerShellHtml(field.placeholder)}" class="${commonClass} resize-none"></textarea>`
+        : `<input id="${escapeReviewerShellHtml(field.id)}" type="text" maxlength="${field.maxLength ?? 100}" placeholder="${escapeReviewerShellHtml(field.placeholder)}" class="${commonClass} font-medium">`;
     return `
         <div class="space-y-2">
             <label for="${escapeReviewerShellHtml(field.id)}" class="block text-sm font-bold text-gray-700">${escapeReviewerShellHtml(field.label)} *</label>

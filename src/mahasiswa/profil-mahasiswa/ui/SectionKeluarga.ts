@@ -22,15 +22,15 @@ export const renderSectionKeluarga = () => `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2 md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-700">Nama Lengkap Ayah</label>
-                        <input type="text" id="ayah_nama" placeholder="Masukkan nama ayah" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="ayah_nama" maxlength="255" placeholder="Masukkan nama ayah" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Pekerjaan</label>
-                        <input type="text" id="ayah_pekerjaan" placeholder="Pekerjaan ayah" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="ayah_pekerjaan" maxlength="255" placeholder="Pekerjaan ayah" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Penghasilan Per Bulan (Rp)</label>
-                        <input type="text" id="ayah_penghasilan" inputmode="numeric" pattern="[0-9.]*" placeholder="Contoh: 3.000.000" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all text-gray-700">
+                        <input type="text" id="ayah_penghasilan" maxlength="255" inputmode="numeric" pattern="[0-9.]*" placeholder="Contoh: 3.000.000" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all text-gray-700">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Status</label>
@@ -81,15 +81,15 @@ export const renderSectionKeluarga = () => `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2 md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-700">Nama Lengkap Ibu</label>
-                        <input type="text" id="ibu_nama" placeholder="Masukkan nama ibu" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="ibu_nama" maxlength="255" placeholder="Masukkan nama ibu" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Pekerjaan</label>
-                        <input type="text" id="ibu_pekerjaan" placeholder="Pekerjaan ibu" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="ibu_pekerjaan" maxlength="255" placeholder="Pekerjaan ibu" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Penghasilan Per Bulan (Rp)</label>
-                        <input type="text" id="ibu_penghasilan" inputmode="numeric" pattern="[0-9.]*" placeholder="Contoh: 3.000.000" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all text-gray-700">
+                        <input type="text" id="ibu_penghasilan" maxlength="255" inputmode="numeric" pattern="[0-9.]*" placeholder="Contoh: 3.000.000" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all text-gray-700">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Status</label>
@@ -140,15 +140,15 @@ export const renderSectionKeluarga = () => `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2 md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-700">Nama Lengkap Wali</label>
-                        <input type="text" id="wali_nama" placeholder="Masukkan nama wali (kosongkan jika tidak ada)" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="wali_nama" maxlength="255" placeholder="Masukkan nama wali (kosongkan jika tidak ada)" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Pekerjaan</label>
-                        <input type="text" id="wali_pekerjaan" placeholder="Pekerjaan wali" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="wali_pekerjaan" maxlength="255" placeholder="Pekerjaan wali" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Penghasilan Per Bulan (Rp)</label>
-                        <input type="text" id="wali_penghasilan" inputmode="numeric" pattern="[0-9.]*" placeholder="Contoh: 3.000.000" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all text-gray-700">
+                        <input type="text" id="wali_penghasilan" maxlength="255" inputmode="numeric" pattern="[0-9.]*" placeholder="Contoh: 3.000.000" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all text-gray-700">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Status</label>

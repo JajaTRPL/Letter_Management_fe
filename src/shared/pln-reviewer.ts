@@ -31,6 +31,8 @@ export type PlnApplication = {
     tendik_approved_at?: string | null;
     kaprodi_approved_at?: string | null;
     kadep_approved_at?: string | null;
+    student_reviewed_at?: string | null;
+    completed_at?: string | null;
     mahasiswa_profile?: StudentProfile | null;
     user?: StudentUser | null;
     retention_summary?: LetterRetentionSummary | null;
@@ -280,7 +282,7 @@ function renderTimeline(app: PlnApplication): string {
         { label: 'Verifikasi Tenaga Pendidik', date: app.tendik_approved_at, done: tendikDoneStatuses.includes(app.status || '') },
         { label: 'Paraf Kaprodi/Sekprodi', date: app.kaprodi_approved_at, done: kaprodiDoneStatuses.includes(app.status || ''), current: app.status === LETTER_WORKFLOW_STATUS.APPROVED_TENDIK },
         { label: 'Tanda Tangan Kadep/Sekdep', date: app.kadep_approved_at, done: departmentDoneStatuses.includes(app.status || ''), current: app.status === LETTER_WORKFLOW_STATUS.APPROVED_KAPRODI },
-        { label: 'Review Mahasiswa', done: app.status === LETTER_WORKFLOW_STATUS.COMPLETED, current: app.status === LETTER_WORKFLOW_STATUS.READY_FOR_STUDENT_REVIEW },
+        { label: 'Review Mahasiswa', date: app.student_reviewed_at || app.completed_at, done: app.status === LETTER_WORKFLOW_STATUS.COMPLETED, current: app.status === LETTER_WORKFLOW_STATUS.READY_FOR_STUDENT_REVIEW },
     ]);
 }
 

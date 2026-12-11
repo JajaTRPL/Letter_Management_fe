@@ -21,7 +21,7 @@ export const renderSectionDetail = () => `
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Tempat Lahir</label>
-                        <input type="text" id="tempat_lahir" placeholder="Masukkan tempat lahir" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="tempat_lahir" maxlength="100" placeholder="Masukkan tempat lahir" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">Tanggal Lahir</label>
@@ -37,15 +37,15 @@ export const renderSectionDetail = () => `
                     </div>
                     <div class="space-y-2">
                         <label class="block text-sm font-semibold text-gray-700">No. Telp / WhatsApp</label>
-                        <input type="text" id="no_hp" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" placeholder="Contoh: 08123456789" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
+                        <input type="text" id="no_hp" maxlength="20" inputmode="numeric" pattern="[0-9]*" autocomplete="tel" placeholder="Contoh: 08123456789" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400">
                     </div>
                     <div class="space-y-2 md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-700">Alamat Asal</label>
-                        <textarea id="alamat_asal" rows="2" placeholder="Masukkan alamat asal lengkap" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400 resize-none"></textarea>
+                        <textarea id="alamat_asal" maxlength="1000" rows="2" placeholder="Masukkan alamat asal lengkap" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400 resize-none"></textarea>
                     </div>
                     <div class="space-y-2 md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-700">Alamat di Yogyakarta (Domisili)</label>
-                        <textarea id="alamat_domisili" rows="2" placeholder="Masukkan alamat kos/kontrakan di Yogyakarta" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400 resize-none"></textarea>
+                        <textarea id="alamat_domisili" maxlength="1000" rows="2" placeholder="Masukkan alamat kos/kontrakan di Yogyakarta" class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-100 focus:border-teal-500 outline-none transition-all placeholder-gray-400 resize-none"></textarea>
                     </div>
                     
                     <!-- Uploads -->

@@ -33,6 +33,9 @@ export type SuratTugasApplication = {
     created_at?: string | null;
     tendik_approved_at?: string | null;
     kaprodi_approved_at?: string | null;
+    kadep_approved_at?: string | null;
+    student_reviewed_at?: string | null;
+    completed_at?: string | null;
     mahasiswa_profile?: StudentProfile | null;
     user?: StudentUser | null;
     retention_summary?: LetterRetentionSummary | null;

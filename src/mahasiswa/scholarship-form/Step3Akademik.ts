@@ -8,7 +8,7 @@ export const renderStep3Akademik = (formData: any, supportingDocumentsHtml = '')
         <div class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-2 md:gap-4 md:items-center">
                 <label class="text-sm font-bold text-gray-800">Nama Beasiswa</label>
-                <input type="text" name="scholarship_name" value="${formData.scholarship_name || ''}" placeholder="Contoh: Beasiswa Djarum Plus" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">
+                <input type="text" maxlength="255" name="scholarship_name" value="${formData.scholarship_name || ''}" placeholder="Contoh: Beasiswa Djarum Plus" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">
             </div>
             <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-2 md:gap-4 md:items-center">
                 <label class="text-sm font-bold text-gray-800">Jenjang Studi</label>
@@ -120,9 +120,9 @@ export const renderStep3Akademik = (formData: any, supportingDocumentsHtml = '')
                         <tbody id="beasiswa-tbody-form" class="divide-y divide-gray-100">
                             ${formData.scholarship_histories && formData.scholarship_histories.length > 0 ? formData.scholarship_histories.map((h: any, idx: number) => `
                                 <tr>
-                                    <td class="px-6 py-4 font-medium text-gray-800"><input type="text" name="scholarship_histories[${idx}][nama_beasiswa]" value="${h.nama_beasiswa}" placeholder="Nama beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-                                    <td class="px-6 py-4"><input type="text" name="scholarship_histories[${idx}][periode]" value="${h.periode || ''}" placeholder="cth: 2024/2025" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-                                    <td class="px-6 py-4"><input type="text" name="scholarship_histories[${idx}][jumlah]" value="${h.jumlah || ''}" placeholder="cth: 5000000" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                                    <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" name="scholarship_histories[${idx}][nama_beasiswa]" value="${h.nama_beasiswa}" placeholder="Nama beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                                    <td class="px-6 py-4"><input type="text" maxlength="255" name="scholarship_histories[${idx}][periode]" value="${h.periode || ''}" placeholder="cth: 2024/2025" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                                    <td class="px-6 py-4"><input type="text" maxlength="255" name="scholarship_histories[${idx}][jumlah]" value="${h.jumlah || ''}" placeholder="cth: 5000000" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
                                     <td class="px-6 py-4">
                                         <select name="scholarship_histories[${idx}][status]" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold">
                                             <option ${h.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
@@ -231,9 +231,9 @@ export const attachStep3Events = () => {
             const idx = tbody.children.length;
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td class="px-6 py-4 font-medium text-gray-800"><input type="text" name="scholarship_histories[${idx}][nama_beasiswa]" placeholder="Nama beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-                <td class="px-6 py-4"><input type="text" name="scholarship_histories[${idx}][periode]" placeholder="cth: 2024/2025" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-                <td class="px-6 py-4"><input type="text" name="scholarship_histories[${idx}][jumlah]" placeholder="cth: 5000000" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" name="scholarship_histories[${idx}][nama_beasiswa]" placeholder="Nama beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                <td class="px-6 py-4"><input type="text" maxlength="255" name="scholarship_histories[${idx}][periode]" placeholder="cth: 2024/2025" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                <td class="px-6 py-4"><input type="text" maxlength="255" name="scholarship_histories[${idx}][jumlah]" placeholder="cth: 5000000" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
                 <td class="px-6 py-4">
                     <select name="scholarship_histories[${idx}][status]" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold">
                         <option>Selesai</option>

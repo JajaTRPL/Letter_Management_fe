@@ -39,7 +39,7 @@ function fieldMarkup(field: string): string {
     return `
       <div class="space-y-2">
         <label for="nim" class="block text-sm font-medium text-white/80 ml-1">NIM</label>
-        <input type="text" id="nim" required placeholder="Contoh: 24/535278/SV/12345"
+        <input type="text" id="nim" required maxlength="50" placeholder="Contoh: 24/535278/SV/12345"
           class="${fieldInputClass} uppercase">
       </div>
     `
@@ -49,7 +49,7 @@ function fieldMarkup(field: string): string {
     return `
       <div class="space-y-2">
         <label for="nip" class="block text-sm font-medium text-white/80 ml-1">NIP</label>
-        <input type="text" id="nip" required placeholder="Masukkan NIP"
+        <input type="text" id="nip" required maxlength="50" placeholder="Masukkan NIP"
           class="${fieldInputClass}">
       </div>
     `

@@ -213,9 +213,9 @@ export const initProfilMahasiswaLogic = () => {
 
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td class="px-6 py-4 font-medium text-gray-800"><input type="text" value="${nama}" placeholder="Nama beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-            <td class="px-6 py-4"><input type="text" value="${periode}" placeholder="cth: 2024/2025" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-            <td class="px-6 py-4"><input type="text" value="${jumlah}" placeholder="cth: 5000000" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+            <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" value="${nama}" placeholder="Nama beasiswa" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+            <td class="px-6 py-4"><input type="text" maxlength="255" value="${periode}" placeholder="cth: 2024/2025" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+            <td class="px-6 py-4"><input type="text" maxlength="255" value="${jumlah}" placeholder="cth: 5000000" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
             <td class="px-6 py-4">
                 <select class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold">
                     <option ${status === 'Selesai' ? 'selected' : ''}>Selesai</option>
@@ -756,8 +756,8 @@ export const initProfilMahasiswaLogic = () => {
                                 const rowIndex = tbody.children.length;
                                 const tr = document.createElement('tr');
                                 tr.innerHTML = `
-                                    <td class="px-6 py-4 font-medium text-gray-800"><input type="text" value="${k.nama_lengkap || ''}" placeholder="Nama saudara" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
-                                    <td class="px-6 py-4"><input type="text" value="${k.pekerjaan || ''}" placeholder="Pekerjaan/Sekolah" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                                    <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" value="${k.nama_lengkap || ''}" placeholder="Nama saudara" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
+                                    <td class="px-6 py-4"><input type="text" maxlength="255" value="${k.pekerjaan || ''}" placeholder="Pekerjaan/Sekolah" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold"></td>
                                     <td class="px-6 py-4">
                                         <select class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none text-sm bg-white text-gray-700 font-bold">
                                             <option ${k.status_kawin === 'Belum Kawin' ? 'selected' : ''}>Belum Kawin</option>
@@ -1122,8 +1122,8 @@ export const initProfilMahasiswaLogic = () => {
             const rowIndex = tbody.children.length;
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td class="px-6 py-4 font-medium text-gray-800"><input type="text" placeholder="Nama saudara" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
-                <td class="px-6 py-4"><input type="text" placeholder="Pekerjaan/Sekolah" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
+                <td class="px-6 py-4 font-medium text-gray-800"><input type="text" maxlength="255" placeholder="Nama saudara" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
+                <td class="px-6 py-4"><input type="text" maxlength="255" placeholder="Pekerjaan/Sekolah" class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none"></td>
                 <td class="px-6 py-4">
                     <select class="w-full p-2 border border-gray-200 rounded focus:border-teal-500 outline-none">
                         <option>Belum Kawin</option>

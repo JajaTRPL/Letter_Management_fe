@@ -529,11 +529,17 @@ const renderReadonlyField = (label: string, value: string) => renderFormField({
     controlHtml: `<input type="text" value="${escapeFormAttribute(value || '-')}" readonly class="w-full px-4 py-2.5 bg-[#E1E3E8] border border-[#E1E3E8] rounded-lg text-gray-500 cursor-not-allowed outline-none">`,
 });
 
+// Mirrors the backend `max:` rules so the browser stops input at the limit
+// instead of the server rejecting it on submit.
+const FIELD_MAX_LENGTH: Partial<Record<keyof ProsesLuarNegeriFormData, number>> = { nomor_paspor: 100, keperluan: 2000 };
+const maxLengthOf = (name: string, fallback: number): number =>
+    FIELD_MAX_LENGTH[name as keyof ProsesLuarNegeriFormData] ?? fallback;
+
 const renderTextInput = (name: keyof ProsesLuarNegeriFormData, label: string, placeholder: string, value: string) => renderFormField({
     id: name,
     label,
     columnsClassName: 'grid grid-cols-1 md:grid-cols-[170px_1fr] gap-3 md:gap-6 md:items-center',
-    controlHtml: `<input id="${name}" name="${name}" type="text" value="${escapeFormAttribute(value)}" placeholder="${escapeFormAttribute(placeholder)}" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">`,
+    controlHtml: `<input id="${name}" name="${name}" type="text" maxlength="${maxLengthOf(name, 255)}" value="${escapeFormAttribute(value)}" placeholder="${escapeFormAttribute(placeholder)}" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">`,
 });
 
 const renderTextarea = (name: keyof ProsesLuarNegeriFormData, label: string, placeholder: string, value: string) => renderFormField({
@@ -541,7 +547,7 @@ const renderTextarea = (name: keyof ProsesLuarNegeriFormData, label: string, pla
     label,
     align: 'start',
     columnsClassName: 'grid grid-cols-1 md:grid-cols-[170px_1fr] gap-3 md:gap-6 md:items-start',
-    controlHtml: `<textarea id="${name}" name="${name}" rows="3" placeholder="${escapeFormAttribute(placeholder)}" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeFormHtml(value)}</textarea>`,
+    controlHtml: `<textarea id="${name}" name="${name}" maxlength="${maxLengthOf(name, 2000)}" rows="3" placeholder="${escapeFormAttribute(placeholder)}" class="w-full px-4 py-2 border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeFormHtml(value)}</textarea>`,
 });
 
 // PLN identity rows are locked: values come from the SSO profile. Editing

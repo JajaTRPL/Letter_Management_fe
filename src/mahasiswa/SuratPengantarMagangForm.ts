@@ -506,17 +506,23 @@ const renderReadonlyField = (label: string, value: string) => {
     });
 };
 
+// Mirrors the backend `max:` rules so the browser stops input at the limit
+// instead of the server rejecting it on submit.
+const FIELD_MAX_LENGTH: Partial<Record<keyof MagangFormData, number>> = { alamat_jalan: 500, kode_pos: 10 };
+const maxLengthOf = (name: string, fallback: number): number =>
+    FIELD_MAX_LENGTH[name as keyof MagangFormData] ?? fallback;
+
 const renderTextInput = (name: keyof MagangFormData, label: string, placeholder: string, value: string) => renderFormField({
     id: name,
     label,
-    controlHtml: `<input id="${name}" name="${name}" type="text" value="${escapeAttribute(value)}" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">`,
+    controlHtml: `<input id="${name}" name="${name}" type="text" maxlength="${maxLengthOf(name, 255)}" value="${escapeAttribute(value)}" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">`,
 });
 
 const renderTextarea = (name: keyof MagangFormData, label: string, placeholder: string, value: string) => renderFormField({
     id: name,
     label,
     align: 'start',
-    controlHtml: `<textarea id="${name}" name="${name}" rows="4" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeHtml(value)}</textarea>`,
+    controlHtml: `<textarea id="${name}" name="${name}" maxlength="${maxLengthOf(name, 2000)}" rows="4" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeHtml(value)}</textarea>`,
 });
 
 const renderDateInput = (name: keyof MagangFormData, label: string, value: string) => renderFormField({
