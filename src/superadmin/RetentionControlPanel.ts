@@ -677,7 +677,7 @@ function renderTextInput(id: string, label: string, value: string, type: 'text' 
     return `
         <label class="block">
             ${fieldLabel(label)}
-            <input id="${escapeFormAttribute(id)}" type="${escapeFormAttribute(type)}" value="${escapeFormAttribute(value)}" placeholder="${escapeFormAttribute(placeholder)}" class="${inputClass('default', 'mt-2')}" />
+            <input id="${escapeFormAttribute(id)}" type="${escapeFormAttribute(type)}"${type === 'text' ? ' maxlength="100"' : ''} value="${escapeFormAttribute(value)}" placeholder="${escapeFormAttribute(placeholder)}" class="${inputClass('default', 'mt-2')}" />
         </label>
     `;
 }
@@ -1046,7 +1046,7 @@ function renderAutomationModal(): void {
                 ${enabling ? '' : `
                     <label class="block">
                         <span class="text-sm font-bold text-gray-800">Ketik NONAKTIFKAN untuk konfirmasi</span>
-                        <input id="retention-automation-phrase" type="text" autocomplete="off" class="${inputClass('default', 'mt-2')}" placeholder="NONAKTIFKAN">
+                        <input maxlength="64" id="retention-automation-phrase" type="text" autocomplete="off" class="${inputClass('default', 'mt-2')}" placeholder="NONAKTIFKAN">
                     </label>
                 `}
                 <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

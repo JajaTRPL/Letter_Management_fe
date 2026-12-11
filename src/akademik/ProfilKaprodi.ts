@@ -382,11 +382,11 @@ export const renderProfilKaprodi = async (role: string) => {
                         <form id="password-form" class="space-y-5 max-w-2xl animate-slide-up font-bold">
                             <div class="space-y-1.5 font-bold">
                                 <label class="text-xs font-bold text-gray-500 ml-1 font-bold">KATA SANDI BARU</label>
-                                <input type="password" name="password" placeholder="Minimal 8 karakter" class="w-full bg-white border border-gray-300 px-4 py-3 rounded-xl text-sm focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-semibold font-bold">
+                                <input maxlength="72" type="password" name="password" placeholder="Minimal 8 karakter" class="w-full bg-white border border-gray-300 px-4 py-3 rounded-xl text-sm focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-semibold font-bold">
                             </div>
                             <div class="space-y-1.5 font-bold">
                                 <label class="text-xs font-bold text-gray-500 ml-1 font-bold">KONFIRMASI KATA SANDI BARU</label>
-                                <input type="password" name="password_confirmation" placeholder="Ulangi kata sandi baru" class="w-full bg-white border border-gray-300 px-4 py-3 rounded-xl text-sm focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-semibold font-bold">
+                                <input maxlength="72" type="password" name="password_confirmation" placeholder="Ulangi kata sandi baru" class="w-full bg-white border border-gray-300 px-4 py-3 rounded-xl text-sm focus:ring-4 focus:ring-teal-500/10 focus:border-teal-500 outline-none transition-all font-semibold font-bold">
                             </div>
                             <div class="flex justify-end pt-2">
                                 <button type="submit" class="bg-teal-800 hover:bg-teal-900 text-white px-8 py-3 rounded-xl font-bold text-sm shadow-lg shadow-teal-900/20 transition-all hover:scale-[1.02]">

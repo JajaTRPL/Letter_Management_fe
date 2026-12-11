@@ -148,7 +148,7 @@ export function renderImportDrawer(onRefresh: () => void) {
                     </label>
                     <div id="override-reason-wrap" class="hidden">
                         <label for="override-reason-input" class="block text-xs font-semibold text-gray-600 mb-1">Alasan penggunaan mode perbarui data <span class="text-red-500" aria-hidden="true">*</span></label>
-                        <textarea id="override-reason-input" rows="2" class="w-full text-sm border border-amber-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 bg-white" placeholder="Contoh: Sinkronisasi data resmi kampus semester ganjil 2026"></textarea>
+                        <textarea maxlength="500" id="override-reason-input" rows="2" class="w-full text-sm border border-amber-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 bg-white" placeholder="Contoh: Sinkronisasi data resmi kampus semester ganjil 2026"></textarea>
                         <p class="text-[10px] text-gray-400 mt-1">Alasan wajib diisi (minimal 5 karakter) dan tercatat di riwayat impor serta log audit.</p>
                     </div>
                 </div>

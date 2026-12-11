@@ -58,7 +58,7 @@ export function renderExportDrawer() {
                     </label>
                     <div id="export-reason-wrap" class="hidden">
                         <label for="export-reason-input" class="block text-xs font-semibold text-gray-600 mb-1">Alasan ekspor data pribadi <span class="text-red-500" aria-hidden="true">*</span></label>
-                        <textarea id="export-reason-input" rows="2" class="w-full text-sm border border-amber-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 bg-white" placeholder="Contoh: Rekap administrasi beasiswa fakultas"></textarea>
+                        <textarea maxlength="500" id="export-reason-input" rows="2" class="w-full text-sm border border-amber-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400/40 focus:border-amber-400 bg-white" placeholder="Contoh: Rekap administrasi beasiswa fakultas"></textarea>
                         <p class="text-[10px] text-gray-400 mt-1">Alasan wajib diisi (minimal 5 karakter) dan tercatat di log audit.</p>
                     </div>
                 </div>

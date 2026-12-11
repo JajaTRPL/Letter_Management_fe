@@ -68,7 +68,7 @@ export function renderListToolbar<T>(config: ListPrimitiveConfig<T>, state: List
     const searchControl = `
         <div class="relative flex-1 min-w-[200px]">
             <label for="${escapeFormAttribute(ids.search)}" class="sr-only">Cari</label>
-            <input id="${escapeFormAttribute(ids.search)}" type="search" value="${escapeFormAttribute(state.search)}"
+            <input maxlength="100" id="${escapeFormAttribute(ids.search)}" type="search" value="${escapeFormAttribute(state.search)}"
                 placeholder="${escapeFormAttribute(config.searchPlaceholder ?? 'Cari...')}"
                 class="${inputClass('default')}">
         </div>

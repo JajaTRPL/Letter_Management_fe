@@ -131,7 +131,7 @@ export const renderForgotPassword = () => {
                       <polyline points="22,6 12,13 2,6"></polyline>
                     </svg>
                   </div>
-                  <input 
+                  <input maxlength="255" 
                     type="email" 
                     id="email" 
                     placeholder="Masukkan email" 
@@ -465,7 +465,7 @@ export const renderResetPassword = () => {
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                   </div>
-                  <input 
+                  <input maxlength="72" 
                     type="password" 
                     id="new-password" 
                     placeholder="Masukkan kata sandi baru" 
@@ -491,7 +491,7 @@ export const renderResetPassword = () => {
                       <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                     </svg>
                   </div>
-                  <input 
+                  <input maxlength="72" 
                     type="password" 
                     id="confirm-password" 
                     placeholder="Ulangi kata sandi baru" 

@@ -112,7 +112,7 @@ export const renderLogin = (initialMessage?: string) => {
                       <circle cx="12" cy="7" r="4"></circle>
                     </svg>
                   </div>
-                  <input 
+                  <input maxlength="255" 
                     type="email" 
                     id="email" 
                     placeholder="Masukkan email" 
@@ -131,7 +131,7 @@ export const renderLogin = (initialMessage?: string) => {
                       <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
                   </div>
-                  <input 
+                  <input maxlength="72" 
                     type="password" 
                     id="password" 
                     placeholder="Masukkan kata sandi" 

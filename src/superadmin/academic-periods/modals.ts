@@ -21,7 +21,7 @@ export const renderAcademicPeriodModal = (
                 <form id="ap-form" class="p-6 space-y-4">
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Tahun Akademik</label>
-                        <input type="text" name="academic_year" value="${period?.academic_year ?? ''}" placeholder="2025/2026" required
+                        <input maxlength="20" type="text" name="academic_year" value="${period?.academic_year ?? ''}" placeholder="2025/2026" required
                             class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
                     </div>
                     <div>

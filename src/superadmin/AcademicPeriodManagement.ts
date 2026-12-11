@@ -83,7 +83,7 @@ function renderContent(periods: AcademicPeriod[]): void {
                         <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 pointer-events-none">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                         </span>
-                        <input type="text" id="ap-search" placeholder="Cari tahun akademik..." class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                        <input maxlength="100" type="text" id="ap-search" placeholder="Cari tahun akademik..." class="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500 outline-none transition-all">
                     </div>
                     <div class="flex items-center gap-3">
                         <select id="ap-type-filter" class="pl-3 pr-8 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-teal-500 outline-none cursor-pointer bg-white text-gray-600">

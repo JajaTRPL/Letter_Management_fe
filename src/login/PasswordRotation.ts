@@ -88,14 +88,14 @@ const renderForm = (initialMessage?: string): void => {
           <form id="password-rotation-form" class="space-y-5">
             <div class="space-y-2">
               <label for="rotation-password" class="block text-sm font-medium text-white/80">Kata Sandi Baru</label>
-              <input id="rotation-password" type="password" minlength="10" autocomplete="new-password" required
+              <input maxlength="72" id="rotation-password" type="password" minlength="10" autocomplete="new-password" required
                 class="block w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-white outline-none placeholder:text-white/30 focus:border-teal-400/50 focus:ring-4 focus:ring-teal-400/10"
                 placeholder="Masukkan kata sandi baru">
             </div>
 
             <div class="space-y-2">
               <label for="rotation-password-confirmation" class="block text-sm font-medium text-white/80">Konfirmasi Kata Sandi</label>
-              <input id="rotation-password-confirmation" type="password" minlength="10" autocomplete="new-password" required
+              <input maxlength="72" id="rotation-password-confirmation" type="password" minlength="10" autocomplete="new-password" required
                 class="block w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3.5 text-white outline-none placeholder:text-white/30 focus:border-teal-400/50 focus:ring-4 focus:ring-teal-400/10"
                 placeholder="Ulangi kata sandi baru">
             </div>

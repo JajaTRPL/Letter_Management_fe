@@ -178,7 +178,7 @@ export const renderAkademikDashboard = async (role: string) => {
                         actionHtml: `
                             <div class="relative">
                                 <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                                <input id="akademik-queue-search" type="text" placeholder="Cari nama, NIM, atau jenis surat" class="pl-9 pr-3 py-2 text-xs font-medium border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 w-[260px]">
+                                <input maxlength="100" id="akademik-queue-search" type="text" placeholder="Cari nama, NIM, atau jenis surat" class="pl-9 pr-3 py-2 text-xs font-medium border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500/20 focus:border-teal-500 w-[260px]">
                             </div>
                             ${renderDashboardLinkButton({ id: 'akademik-queue-see-more', label: 'Lihat Selengkapnya' })}`,
                         bodyHtml: renderDashboardTable({

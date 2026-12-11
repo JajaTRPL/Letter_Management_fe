@@ -42,11 +42,11 @@ export const renderUserModal = (user: any = null, onRefresh: () => void) => {
                 <form id="user-form" class="p-6 space-y-4">
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Nama Lengkap</label>
-                        <input type="text" name="name" value="${escapeHtml(user?.name || '')}" required class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                        <input maxlength="255" type="text" name="name" value="${escapeHtml(user?.name || '')}" required class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Email</label>
-                        <input type="email" name="email" value="${escapeHtml(user?.email || '')}" required class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
+                        <input maxlength="255" type="email" name="email" value="${escapeHtml(user?.email || '')}" required class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all">
                     </div>
                     <div id="nip-field-container" class="${defaultRole === 'mahasiswa' ? 'hidden' : ''}">
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">NIP</label>
@@ -97,7 +97,7 @@ export const renderUserModal = (user: any = null, onRefresh: () => void) => {
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">NIM</label>
-                                <input type="text" name="nim" value="${escapeHtml(user?.mahasiswa_profile?.nim || '')}" class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all uppercase" placeholder="••••••••">
+                                <input maxlength="50" type="text" name="nim" value="${escapeHtml(user?.mahasiswa_profile?.nim || '')}" class="w-full px-4 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all uppercase" placeholder="••••••••">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Tgl Lahir</label>
@@ -161,7 +161,7 @@ export const renderUserModal = (user: any = null, onRefresh: () => void) => {
                         <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Password</label>
                         <div class="flex gap-2">
                             <div class="relative flex-1">
-                                <input type="password" id="modal-password-input" name="password" ${!user ? 'required' : ''} class="w-full px-4 pl-4 pr-10 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all" placeholder="••••••••">
+                                <input maxlength="72" type="password" id="modal-password-input" name="password" ${!user ? 'required' : ''} class="w-full px-4 pl-4 pr-10 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none transition-all" placeholder="••••••••">
                                 <button type="button" id="toggle-password-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-teal-600 transition-colors">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                                 </button>

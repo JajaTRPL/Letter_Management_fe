@@ -355,7 +355,7 @@ const renderFilters = (): string => `
             </label>
             <label class="text-xs font-bold text-gray-600">
                 Jenis Aktivitas
-                <input id="delegated-activity-type" type="search" value="${escapeHtml(listState.filters.activityType ?? '')}" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700" placeholder="Contoh: room_booking">
+                <input maxlength="96" id="delegated-activity-type" type="search" value="${escapeHtml(listState.filters.activityType ?? '')}" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700" placeholder="Contoh: room_booking">
             </label>
         </div>
         <div class="mt-4 flex flex-wrap justify-end gap-3">
