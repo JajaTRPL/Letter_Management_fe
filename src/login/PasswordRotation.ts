@@ -58,7 +58,7 @@ const renderLoading = (): void => {
   app.innerHTML = `
     <div class="min-h-screen w-full flex items-center justify-center bg-emerald-950 font-['Inter'] text-white">
       <div class="text-center">
-        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-white/20 border-t-teal-300"></div>
+        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-b-2 border-teal-300"></div>
         <p class="text-sm text-white/75">Memeriksa sesi penggantian kata sandi...</p>
       </div>
     </div>

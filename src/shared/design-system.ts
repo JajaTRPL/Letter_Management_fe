@@ -189,4 +189,4 @@ export const textClass = {
 } as const;
 
 // Brand spinner used by loading states.
-export const SPINNER_CLASS = 'rounded-full border-4 border-teal-100 border-t-primary-teal animate-spin';
+export const SPINNER_CLASS = 'rounded-full border-b-2 border-teal-600 animate-spin';

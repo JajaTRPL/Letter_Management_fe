@@ -216,7 +216,7 @@ const dashboardCardInner = (state: SuperAdminDelegatedActivityDashboardCardState
             </div>
             ${isLoading ? `
                 <div role="status" class="mt-5 flex items-center gap-3 rounded-xl bg-gray-50 px-4 py-4 text-sm font-semibold text-gray-600">
-                    <span class="h-7 w-7 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" aria-hidden="true"></span>
+                    <span class="h-7 w-7 animate-spin rounded-full border-b-2 border-teal-600" aria-hidden="true"></span>
                     Memuat ringkasan aktivitas delegasi...
                 </div>
             ` : isError ? `
@@ -429,7 +429,7 @@ const renderListState = (): string => {
     if (listState.loading) {
         return `
             <div data-superadmin-delegated-activity-list-state="loading" role="status" class="rounded-2xl border border-gray-100 bg-white px-6 py-14 text-center shadow-sm">
-                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" aria-hidden="true"></div>
+                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600" aria-hidden="true"></div>
                 <p class="mt-4 text-sm font-bold text-gray-700">Memuat monitoring aktivitas delegasi...</p>
             </div>
         `;
@@ -514,7 +514,7 @@ const renderDetailState = (): string => {
     if (listState.detailLoading) {
         return `
             <div data-superadmin-delegated-activity-detail-state="loading" role="status" class="rounded-2xl border border-gray-100 bg-white px-6 py-14 text-center shadow-sm">
-                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700" aria-hidden="true"></div>
+                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600" aria-hidden="true"></div>
                 <p class="mt-4 text-sm font-bold text-gray-700">Memuat detail monitoring...</p>
             </div>
         `;

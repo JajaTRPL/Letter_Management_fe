@@ -607,7 +607,7 @@ export const initProfilMahasiswaLogic = () => {
                 if (!simpanBtn.dataset.originalHtml) {
                     simpanBtn.dataset.originalHtml = simpanBtn.innerHTML;
                 }
-                simpanBtn.innerHTML = '<span class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"></span> Menyimpan...';
+                simpanBtn.innerHTML = '<span class="inline-block h-4 w-4 animate-spin rounded-full border-b-2 border-white"></span> Menyimpan...';
             } else if (simpanBtn.dataset.originalHtml) {
                 simpanBtn.innerHTML = simpanBtn.dataset.originalHtml;
                 delete simpanBtn.dataset.originalHtml;

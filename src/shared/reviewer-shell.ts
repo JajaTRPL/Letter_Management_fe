@@ -207,7 +207,7 @@ export async function renderReviewerShell<Application>(
 
     renderDashboardLayout(
         'Review Dokumen',
-        '<div class="flex items-center justify-center h-64"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-800"></div></div>',
+        '<div class="flex items-center justify-center h-64"><div class="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div></div>',
         adapter.role,
         adapter.activePage,
     );

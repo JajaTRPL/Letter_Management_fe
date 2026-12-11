@@ -160,7 +160,7 @@ export const openRoomManagementDrawer = async (
             <nav id="room-mgmt-tabs" class="flex gap-1 overflow-x-auto border-b border-gray-100 px-4" role="tablist" aria-label="Bagian pengelolaan ruangan"></nav>
             <div id="room-mgmt-body" class="flex-1 overflow-y-auto px-6 py-5" aria-live="polite">
                 <div class="py-16 text-center">
-                    <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700"></div>
+                    <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600"></div>
                     <p class="mt-4 text-sm font-bold text-gray-700">Memuat detail ruangan...</p>
                 </div>
             </div>
@@ -243,7 +243,7 @@ const renderLoading = (message: string): void => {
     if (body) {
         body.innerHTML = `
             <div class="py-16 text-center">
-                <div class="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700"></div>
+                <div class="mx-auto h-8 w-8 animate-spin rounded-full border-b-2 border-teal-600"></div>
                 <p class="mt-4 text-sm font-semibold text-gray-600">${escapeHtml(message)}</p>
             </div>
         `;

@@ -132,7 +132,7 @@ const renderTable = (): string => {
     if (state.loading) {
         return `
             <div data-laboratory-master-state="loading" class="px-6 py-16 text-center">
-                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700"></div>
+                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600"></div>
                 <p class="mt-4 text-sm font-bold text-gray-700">Memuat data laboratorium...</p>
             </div>
         `;

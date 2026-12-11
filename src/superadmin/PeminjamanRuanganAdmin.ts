@@ -464,7 +464,7 @@ const renderRoomState = (): string => {
     if (roomsLoading) {
         return `
             <div data-admin-room-state="loading" class="px-6 py-16 text-center">
-                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700"></div>
+                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600"></div>
                 <p class="mt-4 text-sm font-bold text-gray-700">Memuat data ruangan...</p>
             </div>
         `;
@@ -622,7 +622,7 @@ const renderBookingState = (): string => {
     if (bookingsLoading) {
         return `
             <div data-admin-booking-state="loading" class="px-6 py-16 text-center">
-                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700"></div>
+                <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600"></div>
                 <p class="mt-4 text-sm font-bold text-gray-700">Memuat monitoring pengajuan...</p>
             </div>
         `;
@@ -1344,7 +1344,7 @@ const renderBookingDetail = (
             <div class="flex-1 overflow-y-auto px-6 py-5">
                 ${loading ? `
                     <div data-admin-booking-detail-state="loading" class="py-16 text-center">
-                        <div class="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-teal-100 border-t-teal-700"></div>
+                        <div class="mx-auto h-9 w-9 animate-spin rounded-full border-b-2 border-teal-600"></div>
                         <p class="mt-4 text-sm font-bold text-gray-700">Memuat detail monitoring...</p>
                     </div>
                 ` : error ? `
