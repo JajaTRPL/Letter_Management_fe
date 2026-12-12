@@ -11,6 +11,12 @@ import { magangSupportingDescriptors } from './magang-supporting-documents';
 import type { LetterRetentionSummary } from './retention-state';
 import type { SupportingDocumentMetadataMap } from './supporting-document-metadata';
 import { getLetterStatusLabel, getLetterStatusTone, LETTER_WORKFLOW_STATUS } from './letter-workflow';
+import {
+    isMagangKelompok,
+    magangGroupMembersOf,
+    magangLetterLabel,
+    renderMagangGroupMembersTable,
+} from './magang-group';
 
 export type MagangReviewResponse = {
     application: MagangApplication;
@@ -20,6 +26,8 @@ export type MagangReviewResponse = {
 export type MagangApplication = {
     id: number;
     status?: string | null;
+    jenis_pengajuan?: string | null;
+    anggota_kelompok?: unknown;
     // Legacy aggregate fields, retained for old applications.
     nama_penerima?: string | null;
     alamat_perusahaan?: string | null;
@@ -127,7 +135,7 @@ export function buildMagangReviewerView(
     const canonicalDepartemen = app.user?.study_program?.department?.name ?? null;
 
     return {
-        title: 'Review Surat Pengantar Magang',
+        title: isMagangKelompok(app) ? 'Review Surat Pengantar Magang (Kelompok)' : 'Review Surat Pengantar Magang',
         subtitle: options.subtitle,
         backButtonId: options.backButtonId,
         backButtonLabel: options.backButtonLabel,
@@ -156,6 +164,7 @@ export function buildMagangReviewerView(
             { label: 'Nomor Surat Pengantar', value: reviewerShellValueOrDash(app.nomor_surat_pengantar || app.nomor_surat) },
         ],
         detailSections: [
+            renderGroupMembers(app, identity, canonicalProdi),
             renderStructuredAddress(app),
             renderLegacyDateRange(app),
         ].filter(Boolean),
@@ -204,7 +213,8 @@ export function magangActionSummaryRows(
     return [
         { label: 'Mahasiswa', value: identity.studentName },
         { label: 'NIM', value: identity.nim },
-        { label: 'Jenis Surat', value: 'Surat Pengantar Magang' },
+        { label: 'Jenis Surat', value: magangLetterLabel(app) },
+        ...groupSummaryRows(app),
         { label: 'Tujuan', value: reviewerShellValueOrDash(app.nama_perusahaan) },
     ];
 }
@@ -284,6 +294,36 @@ export function createMagangTextActions(
             },
         },
     ];
+}
+
+function groupSummaryRows(app: MagangApplication): ReviewerShellRow[] {
+    const members = magangGroupMembersOf(app);
+    if (!isMagangKelompok(app)) return [];
+
+    return [{
+        label: 'Anggota Kelompok',
+        value: members.length
+            ? `${members.length + 1} orang: pengaju, ${members.map((member) => `${member.nama} (${member.nim})`).join(', ')}`
+            : '-',
+    }];
+}
+
+function renderGroupMembers(
+    app: MagangApplication,
+    identity: MagangReviewerIdentity,
+    applicantProdi: string | null,
+): string {
+    if (!isMagangKelompok(app)) return '';
+
+    return `
+        <div class="rounded-xl border border-teal-100 bg-white p-4 space-y-3">
+            <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Anggota Kelompok</p>
+            ${renderMagangGroupMembersTable(
+                { nama: identity.studentName, nim: identity.nim, prodi: reviewerShellValueOrDash(applicantProdi) },
+                magangGroupMembersOf(app),
+            )}
+        </div>
+    `;
 }
 
 function renderStructuredAddress(app: MagangApplication): string {

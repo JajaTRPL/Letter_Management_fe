@@ -17,6 +17,13 @@ import pdfWorker from 'pdfjs-dist/build/pdf.worker.mjs?url';
 // pdfjsLib.getDocument() call, so there's no race between worker-src
 // assignment and PDF.js spinning up its worker.
 const workerReady: Promise<void> = (async () => {
+    // Vite dev serves the worker with an injected `import ... from "/@vite/client"`,
+    // which cannot resolve from a blob: URL, so the blob workaround would break
+    // every PDF preview locally. The dev server already uses the right MIME type.
+    if (import.meta.env.DEV) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
+        return;
+    }
     try {
         const response = await fetch(pdfWorker);
         if (!response.ok) throw new Error('worker fetch failed');

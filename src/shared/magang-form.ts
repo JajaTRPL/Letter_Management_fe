@@ -8,6 +8,7 @@ import {
     existingSupportingDocumentValue,
     type SupportingDocumentMetadataMap,
 } from './supporting-document-metadata';
+import type { MagangGroupMember, MagangJenisPengajuan } from './magang-group';
 
 export interface MagangDraftValues {
     jabatan_penerima: string;
@@ -104,11 +105,26 @@ export function magangExistingSupportingDocumentValues(
     };
 }
 
+export type MagangDraftGroup = {
+    jenis: MagangJenisPengajuan;
+    anggota: readonly MagangGroupMember[];
+};
+
 export function createMagangDraftPayload(
     values: MagangDraftValues,
     uploadState: SupportingDocumentUploadState,
+    group?: MagangDraftGroup,
 ): FormData {
     const body = new FormData();
+
+    // Only NIMs go up: the backend re-reads names and prodi from the database.
+    if (group) {
+        body.append('jenis_pengajuan', group.jenis);
+        body.append(
+            'anggota_kelompok',
+            JSON.stringify(group.jenis === 'kelompok' ? group.anggota.map((member) => member.nim) : []),
+        );
+    }
 
     body.append('jabatan_penerima', values.jabatan_penerima);
     body.append('nama_perusahaan', values.nama_perusahaan);

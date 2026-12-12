@@ -9,6 +9,7 @@ import { showWarning, showInfo } from '../shared/toast';
 import { apiFetch } from '../shared/api-client';
 import { ADMINISTRASI_LETTER_CARDS, renderLetterCard } from '../shared/letter-presentation';
 import { SPINNER_CLASS } from '../shared/design-system';
+import { MAGANG_MAX_ANGGOTA_TAMBAHAN, type MagangJenisPengajuan } from '../shared/magang-group';
 
 // Clock icon SVG reused across every duration badge state (loading/dynamic/fallback).
 const CLOCK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
@@ -86,7 +87,10 @@ export const renderAdministrasiSurat = () => {
                 if (card.id === 'card-beasiswa') {
                     handleCardClick(() => renderScholarshipForm());
                 } else if (card.id === 'card-magang') {
-                    handleCardClick(() => renderSuratPengantarMagangForm());
+                    handleCardClick(async () => {
+                        const jenis = await chooseMagangJenis();
+                        if (jenis) renderSuratPengantarMagangForm({ jenis });
+                    });
                 } else if (card.id === 'card-aktif') {
                     handleCardClick(() => renderSuratKeteranganAktifForm());
                 } else if (card.id === 'card-luar-negeri') {
@@ -141,3 +145,53 @@ const fetchDurationEstimates = async () => {
         });
     }
 };
+
+/**
+ * Surat Pengantar Magang: ask whether the letter is for one student or a
+ * group before opening the form. Resolves null when the student cancels.
+ */
+export const chooseMagangJenis = (): Promise<MagangJenisPengajuan | null> => new Promise((resolve) => {
+    document.getElementById('magang-jenis-root')?.remove();
+
+    const optionButton = (jenis: MagangJenisPengajuan, title: string, description: string) => `
+        <button type="button" data-magang-jenis="${jenis}" class="w-full text-left rounded-2xl border border-gray-200 p-5 hover:border-primary-teal hover:bg-teal-50/40 focus:outline-none focus:ring-2 focus:ring-teal-100 transition-colors">
+            <span class="block text-base font-bold text-gray-800">${title}</span>
+            <span class="block text-sm text-gray-600 mt-1">${description}</span>
+        </button>
+    `;
+
+    const root = document.createElement('div');
+    root.id = 'magang-jenis-root';
+    root.innerHTML = `
+        <div data-magang-jenis-overlay class="fixed inset-0 z-[230] bg-black/50"></div>
+        <section role="dialog" aria-modal="true" aria-labelledby="magang-jenis-title" class="fixed left-1/2 top-1/2 z-[231] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-2xl">
+            <h2 id="magang-jenis-title" class="text-lg font-bold text-gray-900">Surat Pengantar Magang</h2>
+            <p class="mt-2 text-sm text-gray-600">Pilih jenis pengajuan.</p>
+            <div class="mt-5 space-y-3">
+                ${optionButton('individu', 'Individu', 'Surat untuk Anda sendiri.')}
+                ${optionButton('kelompok', 'Kelompok', `Satu surat untuk Anda dan hingga ${MAGANG_MAX_ANGGOTA_TAMBAHAN} anggota lain. Anggota ditambahkan dengan NIM.`)}
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button id="magang-jenis-cancel" type="button" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50">Batal</button>
+            </div>
+        </section>
+    `;
+    document.body.appendChild(root);
+
+    const settle = (result: MagangJenisPengajuan | null): void => {
+        document.removeEventListener('keydown', onKeydown);
+        root.remove();
+        resolve(result);
+    };
+    const onKeydown = (event: KeyboardEvent): void => {
+        if (event.key === 'Escape') settle(null);
+    };
+
+    root.querySelector('[data-magang-jenis-overlay]')?.addEventListener('click', () => settle(null));
+    root.querySelector('#magang-jenis-cancel')?.addEventListener('click', () => settle(null));
+    root.querySelectorAll<HTMLButtonElement>('[data-magang-jenis]').forEach((button) => {
+        button.addEventListener('click', () => settle(button.dataset.magangJenis === 'kelompok' ? 'kelompok' : 'individu'));
+    });
+    document.addEventListener('keydown', onKeydown);
+    root.querySelector<HTMLButtonElement>('[data-magang-jenis]')?.focus();
+});

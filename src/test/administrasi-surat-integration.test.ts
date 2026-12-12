@@ -57,6 +57,10 @@ describe('Administrasi Surat page (CP7B card cutover)', () => {
 
         (document.getElementById('card-magang') as HTMLElement).click();
         await flush();
+        // Magang first asks Individu / Kelompok, then opens its form.
+        expect(m.forms).not.toContain('magang');
+        (document.querySelector('[data-magang-jenis="kelompok"]') as HTMLElement).click();
+        await flush();
         expect(m.forms).toContain('magang');
     });
 

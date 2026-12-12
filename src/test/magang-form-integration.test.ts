@@ -218,8 +218,10 @@ describe('Surat Pengantar Magang Mahasiswa form integration', () => {
             'alamat_kota_kabupaten',
             'alamat_perusahaan',
             'alamat_provinsi',
+            'anggota_kelompok',
             'dosen_pembimbing_dpa',
             'jabatan_penerima',
+            'jenis_pengajuan',
             'kode_pos',
             'nama_penerima',
             'nama_perusahaan',
@@ -229,6 +231,8 @@ describe('Surat Pengantar Magang Mahasiswa form integration', () => {
             'tgl_mulai',
             'tgl_selesai',
         ]);
+        expect((call?.body as FormData).get('jenis_pengajuan')).toBe('individu');
+        expect((call?.body as FormData).get('anggota_kelompok')).toBe('[]');
         expect((call?.body as FormData).get('nama_penerima')).toBe('Direktur');
         expect((call?.body as FormData).get('alamat_perusahaan')).toBe(
             'Jl. Grafika No. 2, Kel. Sinduadi, Kec. Mlati, Sleman, D.I. Yogyakarta, 55281',

@@ -25,6 +25,8 @@ export interface TendikTaskRow {
     id: number | string;
     letter_type?: string | null;
     type?: string | null;
+    /** Surat Pengantar Magang only: 'individu' | 'kelompok'. `type` then already reads "... (Kelompok)". */
+    jenis_pengajuan?: string | null;
     status?: string | null;
     submitted_at?: string | null;
     student_name?: string | null;

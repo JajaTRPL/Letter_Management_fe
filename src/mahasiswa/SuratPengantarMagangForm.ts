@@ -69,10 +69,23 @@ import {
     type MagangDraftValues,
 } from '../shared/magang-form';
 import { renderLetterApprovalTimeline } from '../shared/letter-approval-timeline';
+import {
+    MAGANG_LOOKUP_NIM_ENDPOINT,
+    MAGANG_MAX_ANGGOTA_TAMBAHAN,
+    magangGroupMembersOf,
+    magangJenisOf,
+    magangLetterLabel,
+    normalizeMagangNim,
+    renderMagangGroupMembersTable,
+    type MagangGroupMember,
+    type MagangJenisPengajuan,
+} from '../shared/magang-group';
 
 type MagangApplication = {
     id: number;
     status: string;
+    jenis_pengajuan?: string | null;
+    anggota_kelompok?: unknown;
     // Legacy fields kept for transitional read of old records.
     nama_penerima?: string | null;
     alamat_perusahaan?: string | null;
@@ -132,6 +145,12 @@ let profileData: ProfileViewData = emptyProfileData();
 let supportingDocumentUploadState: SupportingDocumentUploadState = createSupportingDocumentUploadState();
 let hasAcceptedStatement = false;
 let isSubmitting = false;
+let jenisPengajuan: MagangJenisPengajuan = 'individu';
+let anggotaKelompok: MagangGroupMember[] = [];
+let groupLookupResult: MagangGroupMember | null = null;
+let groupLookupError = '';
+let groupLookupBusy = false;
+let groupNimInput = '';
 let revokeGeneratedLetterPreview: (() => void) | null = null;
 const GENERATED_LETTER_PREVIEW_ROOT_ID = 'magang-mahasiswa-generated-letter-preview';
 
@@ -167,8 +186,14 @@ const renderGeneratedLetterPreviewCard = (): string => renderProtectedPdfViewer(
     loading: 'Memuat pratinjau surat...',
 });
 
-export const renderSuratPengantarMagangForm = async () => {
+export type MagangFormOptions = {
+    /** Chosen in the Individu / Kelompok modal. Omitted when reopening a draft or revision. */
+    jenis?: MagangJenisPengajuan;
+};
+
+export const renderSuratPengantarMagangForm = async (options: MagangFormOptions = {}) => {
     resetState();
+    jenisPengajuan = options.jenis ?? 'individu';
     renderLoading();
 
     try {
@@ -183,6 +208,14 @@ export const renderSuratPengantarMagangForm = async () => {
         if (draftData.application) {
             application = draftData.application;
             formData = mapApplicationData(draftData.application);
+            // A revision keeps the type it was filed with; a plain draft
+            // follows what the student just chose in the modal.
+            const storedJenis = magangJenisOf(draftData.application);
+            const isRevision = draftData.application.status === LETTER_WORKFLOW_STATUS.REVISION;
+            jenisPengajuan = isRevision || !options.jenis ? storedJenis : options.jenis;
+            anggotaKelompok = jenisPengajuan === 'kelompok' && storedJenis === 'kelompok'
+                ? magangGroupMembersOf(draftData.application)
+                : [];
             supportingDocumentUploadState = createSupportingDocumentUploadState(
                 magangExistingSupportingDocumentValues(draftData.application),
                 draftData.application.supporting_documents,
@@ -257,6 +290,12 @@ const resetState = () => {
     supportingDocumentUploadState = createSupportingDocumentUploadState();
     hasAcceptedStatement = false;
     isSubmitting = false;
+    jenisPengajuan = 'individu';
+    anggotaKelompok = [];
+    groupLookupResult = null;
+    groupLookupError = '';
+    groupLookupBusy = false;
+    groupNimInput = '';
 };
 
 function emptyFormData(): MagangFormData {
@@ -333,6 +372,11 @@ const renderForm = () => {
                         ${escapeHtml(statusLabel(application.status))}
                     </span>
                 ` : ''}
+            </div>
+
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">${escapeHtml(magangLetterLabel({ jenis_pengajuan: jenisPengajuan }))}</h1>
+                <p class="text-sm text-gray-500 mt-1">Jenis pengajuan: <span class="font-semibold text-gray-700">${jenisPengajuan === 'kelompok' ? 'Kelompok' : 'Individu'}</span></p>
             </div>
 
             ${isRevision ? renderRevisionBanner(application?.revision_note) : ''}
@@ -418,6 +462,8 @@ const renderStepContent = () => {
                     <p class="text-sm text-gray-500 mt-2">Data di bawah ini akan digunakan untuk pengajuan Surat Pengantar Magang.</p>
                 </div>
 
+                ${jenisPengajuan === 'kelompok' ? `<div id="magang-group-section">${renderGroupSection()}</div>` : ''}
+
                 <div class="space-y-5">
                     ${renderTextInput('jabatan_penerima', 'Jabatan Penerima / Tujuan Surat', 'Contoh: Direktur', formData.jabatan_penerima)}
                     ${renderTextInput('nama_perusahaan', 'Nama Perusahaan/Instansi', 'Contoh: Direktorat Teknologi Informasi UGM', formData.nama_perusahaan)}
@@ -465,6 +511,12 @@ const renderStepContent = () => {
                     ['Program Studi', profileData.studyProgram],
                     ['Email Aktif', profileData.email],
                 ])}
+                ${jenisPengajuan === 'kelompok' ? `
+                    <section class="bg-[#F0F8F7] rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-5">Anggota Kelompok</h3>
+                        ${renderMagangGroupMembersTable(applicantRow(), anggotaKelompok)}
+                    </section>
+                ` : ''}
                 ${renderReviewSection('Detail Pengajuan', [
                     ['Jabatan Penerima / Tujuan Surat', formData.jabatan_penerima],
                     ['Nama Perusahaan/Instansi', formData.nama_perusahaan],
@@ -494,6 +546,187 @@ const renderStepContent = () => {
             </label>
         </div>
     `;
+};
+
+const applicantRow = () => ({
+    nama: profileData.fullName,
+    nim: profileData.nim,
+    prodi: profileData.studyProgram,
+});
+
+const renderGroupSection = (): string => {
+    const canAddMore = anggotaKelompok.length < MAGANG_MAX_ANGGOTA_TAMBAHAN;
+    const applicant = applicantRow();
+    const rows = [
+        `<tr class="bg-white">
+            <td class="px-4 py-3 text-gray-500">1</td>
+            <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(applicant.nama || '-')}
+                <span class="ml-2 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">Pengaju</span></td>
+            <td class="px-4 py-3 text-gray-700">${escapeHtml(applicant.nim || '-')}</td>
+            <td class="px-4 py-3 text-gray-700">${escapeHtml(applicant.prodi || '-')}</td>
+            <td class="px-4 py-3 text-right text-xs text-gray-400">Terkunci</td>
+        </tr>`,
+        ...anggotaKelompok.map((member, index) => `
+            <tr class="bg-white">
+                <td class="px-4 py-3 text-gray-500">${index + 2}</td>
+                <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(member.nama)}</td>
+                <td class="px-4 py-3 text-gray-700">${escapeHtml(member.nim)}</td>
+                <td class="px-4 py-3 text-gray-700">${escapeHtml(member.prodi)}</td>
+                <td class="px-4 py-3 text-right">
+                    <button type="button" data-remove-member="${escapeAttribute(member.nim)}" class="text-sm font-bold text-red-600 hover:underline" ${isSubmitting ? 'disabled' : ''}>Hapus</button>
+                </td>
+            </tr>
+        `),
+    ].join('');
+
+    return `
+        <div class="rounded-2xl border border-teal-100 bg-[#F0F8F7] p-6 space-y-5">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">Anggota Kelompok</h3>
+                    <p class="text-sm text-gray-600 mt-1">Anda otomatis menjadi anggota pertama. Tambahkan anggota lain dengan mengetik NIM, lalu klik Cari.</p>
+                </div>
+                <span class="text-xs font-bold text-teal-800 bg-white border border-teal-100 rounded-full px-3 py-1 w-fit">${anggotaKelompok.length} / ${MAGANG_MAX_ANGGOTA_TAMBAHAN} anggota tambahan</span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="w-full text-sm text-left">
+                    <thead class="bg-gray-50 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 w-12">No</th>
+                            <th scope="col" class="px-4 py-3">Nama</th>
+                            <th scope="col" class="px-4 py-3">NIM</th>
+                            <th scope="col" class="px-4 py-3">Program Studi</th>
+                            <th scope="col" class="px-4 py-3"><span class="sr-only">Aksi</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">${rows}</tbody>
+                </table>
+            </div>
+
+            ${canAddMore ? `
+                <div class="space-y-3">
+                    <label for="magang-group-nim" class="block text-sm font-semibold text-gray-700">NIM anggota</label>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <input id="magang-group-nim" type="text" maxlength="50" autocomplete="off" value="${escapeAttribute(groupNimInput)}" placeholder="Contoh: 24/535235/SV/24177" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50" ${groupLookupBusy || isSubmitting ? 'disabled' : ''}>
+                        <button id="magang-group-lookup" type="button" class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white border border-primary-teal text-primary-teal text-sm font-bold hover:bg-teal-50 disabled:opacity-60" ${groupLookupBusy || isSubmitting ? 'disabled' : ''}>${groupLookupBusy ? 'Mencari...' : 'Cari'}</button>
+                    </div>
+                    ${groupLookupError ? `<p class="text-sm text-red-600" role="alert">${escapeHtml(groupLookupError)}</p>` : ''}
+                    ${groupLookupResult ? `
+                        <div class="flex flex-col gap-3 rounded-xl border border-teal-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="text-sm">
+                                <p class="font-bold text-gray-800">${escapeHtml(groupLookupResult.nama)}</p>
+                                <p class="text-gray-600">${escapeHtml(groupLookupResult.nim)} · ${escapeHtml(groupLookupResult.prodi)}</p>
+                            </div>
+                            <button id="magang-group-add" type="button" class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-primary-teal text-white text-sm font-bold hover:bg-teal-800">Tambahkan</button>
+                        </div>
+                    ` : ''}
+                </div>
+            ` : `<p class="text-sm text-gray-600">Jumlah anggota sudah mencapai batas maksimal.</p>`}
+        </div>
+    `;
+};
+
+const rerenderGroupSection = () => {
+    const container = document.getElementById('magang-group-section');
+    if (!container) return;
+    container.innerHTML = renderGroupSection();
+    attachGroupSectionEvents();
+};
+
+const attachGroupSectionEvents = () => {
+    const input = document.getElementById('magang-group-nim') as HTMLInputElement | null;
+    input?.addEventListener('input', () => {
+        groupNimInput = input.value;
+    });
+    input?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            void lookupGroupMember();
+        }
+    });
+    document.getElementById('magang-group-lookup')?.addEventListener('click', () => {
+        void lookupGroupMember();
+    });
+    document.getElementById('magang-group-add')?.addEventListener('click', () => {
+        if (!groupLookupResult) return;
+        const error = groupMemberClientError(groupLookupResult.nim);
+        if (error) {
+            groupLookupError = error;
+        } else {
+            anggotaKelompok = [...anggotaKelompok, groupLookupResult];
+            groupNimInput = '';
+            groupLookupError = '';
+        }
+        groupLookupResult = null;
+        rerenderGroupSection();
+        (document.getElementById('magang-group-nim') as HTMLInputElement | null)?.focus();
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-remove-member]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const nim = button.dataset.removeMember || '';
+            anggotaKelompok = anggotaKelompok.filter((member) => member.nim !== nim);
+            groupLookupError = '';
+            rerenderGroupSection();
+        });
+    });
+};
+
+/** Browser-side checks only for quick feedback; the backend re-validates everything. */
+const groupMemberClientError = (nim: string): string => {
+    const normalized = normalizeMagangNim(nim);
+    if (!normalized) return 'NIM wajib diisi.';
+    if (normalized === normalizeMagangNim(profileData.nim || '')) {
+        return 'NIM tersebut adalah NIM Anda sendiri. Pengaju otomatis menjadi anggota pertama.';
+    }
+    if (anggotaKelompok.some((member) => normalizeMagangNim(member.nim) === normalized)) {
+        return `NIM ${normalized} sudah ada di daftar anggota.`;
+    }
+    if (anggotaKelompok.length >= MAGANG_MAX_ANGGOTA_TAMBAHAN) {
+        return `Anggota kelompok maksimal ${MAGANG_MAX_ANGGOTA_TAMBAHAN} orang (di luar pengaju).`;
+    }
+    return '';
+};
+
+const lookupGroupMember = async () => {
+    const input = document.getElementById('magang-group-nim') as HTMLInputElement | null;
+    groupNimInput = input?.value || groupNimInput;
+    groupLookupResult = null;
+
+    const clientError = groupMemberClientError(groupNimInput);
+    if (clientError) {
+        groupLookupError = clientError;
+        rerenderGroupSection();
+        return;
+    }
+
+    groupLookupBusy = true;
+    groupLookupError = '';
+    rerenderGroupSection();
+
+    try {
+        const response = await apiFetch(MAGANG_LOOKUP_NIM_ENDPOINT(normalizeMagangNim(groupNimInput)), { cache: 'no-store' });
+        if (!response.ok) {
+            throw new Error(await parseApiError(response));
+        }
+        const payload = await response.json();
+        const member = payload?.member;
+        groupLookupResult = member ? {
+            nim: String(member.nim ?? ''),
+            nama: String(member.nama ?? ''),
+            prodi: String(member.prodi ?? ''),
+            kode_prodi: member.kode_prodi ? String(member.kode_prodi) : null,
+        } : null;
+        if (!groupLookupResult) groupLookupError = 'Data mahasiswa tidak ditemukan.';
+    } catch (error) {
+        groupLookupError = describeFetchFailure(error, 'Gagal mencari NIM. Silakan coba lagi.');
+    } finally {
+        groupLookupBusy = false;
+        rerenderGroupSection();
+        if (!groupLookupResult) {
+            (document.getElementById('magang-group-nim') as HTMLInputElement | null)?.focus();
+        }
+    }
 };
 
 const renderReadonlyField = (label: string, value: string) => {
@@ -627,6 +860,7 @@ const attachFormEvents = () => {
     });
 
     wirePhase2AFormatters();
+    attachGroupSectionEvents();
 };
 
 // Phase 2A — wire approved low-risk text/digit fields. Pure inline binding;
@@ -698,6 +932,12 @@ const validateStep2 = () => {
         return false;
     }
 
+    if (jenisPengajuan === 'kelompok' && anggotaKelompok.length === 0) {
+        showWarning('Surat kelompok wajib memiliki minimal 1 anggota selain Anda. Tambahkan anggota dengan NIM.');
+        document.getElementById('magang-group-nim')?.focus();
+        return false;
+    }
+
     const uploadValidation = validateSupportingDocumentUploads(
         MAGANG_SUPPORTING_DOCUMENT_UPLOADS,
         supportingDocumentUploadState,
@@ -714,7 +954,10 @@ const saveDraft = async () => {
     isSubmitting = true;
     renderForm();
 
-    const body = createMagangDraftPayload(formData, supportingDocumentUploadState);
+    const body = createMagangDraftPayload(formData, supportingDocumentUploadState, {
+        jenis: jenisPengajuan,
+        anggota: anggotaKelompok,
+    });
 
     try {
         const response = await apiFetch(MAGANG_MAHASISWA_ENDPOINTS.draft, {
@@ -730,6 +973,9 @@ const saveDraft = async () => {
         const payload = await response.json();
         application = payload.application;
         formData = mapApplicationData(payload.application);
+        // Show the server's snapshot (names/prodi re-read from the database).
+        jenisPengajuan = magangJenisOf(payload.application);
+        anggotaKelompok = magangGroupMembersOf(payload.application);
         supportingDocumentUploadState = createSupportingDocumentUploadState(
             magangExistingSupportingDocumentValues(payload.application),
             payload.application.supporting_documents,
@@ -801,7 +1047,7 @@ const renderDetailContent = (detailApplication: MagangApplication, viewProfile: 
             backId: 'btn-detail-back',
             backLabel: backLabelForDetailOrigin(origin),
             title: 'Detail Pengajuan',
-            subtitle: 'Surat Pengantar Magang',
+            subtitle: magangLetterLabel(detailApplication),
             statusLabel: statusLabel(status),
             statusBadgeClass: statusBadgeClass(status),
         })}
@@ -810,7 +1056,7 @@ const renderDetailContent = (detailApplication: MagangApplication, viewProfile: 
         ${status === LETTER_WORKFLOW_STATUS.REJECTED ? renderRejectedBanner(detailApplication.rejection_reason) : ''}
 
         ${renderDetailInfoCard('Informasi Surat', [
-            ['Jenis Surat', 'Surat Pengantar Magang'],
+            ['Jenis Surat', magangLetterLabel(detailApplication)],
             ['Tanggal pengajuan', formatDetailDateTime(detailApplication.submitted_at || detailApplication.created_at)],
             ['Status', statusLabel(status)],
         ])}
@@ -824,6 +1070,20 @@ const renderDetailContent = (detailApplication: MagangApplication, viewProfile: 
             ['Email Aktif', viewProfile.email],
             ['No. Telepon', viewProfile.phone],
         ])}
+
+        ${magangJenisOf(detailApplication) === 'kelompok' ? `
+            <div class="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden">
+                <div class="px-7 py-5 border-b border-gray-50">
+                    <h3 class="text-base font-bold text-gray-800">Anggota Kelompok</h3>
+                </div>
+                <div class="p-6 md:p-7">
+                    ${renderMagangGroupMembersTable(
+                        { nama: viewProfile.fullName, nim: viewProfile.nim, prodi: viewProfile.studyProgram },
+                        magangGroupMembersOf(detailApplication),
+                    )}
+                </div>
+            </div>
+        ` : ''}
 
         ${renderDetailInfoCard('Detail Pengajuan', [
             ['Jabatan Penerima / Tujuan Surat', valueOrEmpty(detailApplication.jabatan_penerima) || valueOrEmpty(detailApplication.nama_penerima)],

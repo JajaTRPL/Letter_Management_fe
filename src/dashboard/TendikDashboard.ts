@@ -342,7 +342,7 @@ const tendikRiwayatRow = (task: TendikTaskRow): string => {
     const studentName = escapeHtml(task.student_name || '-');
     const nim = escapeHtml(task.nim || '-');
     const letterType = (task.letter_type ?? task.type ?? '') as string;
-    const typeLabel = escapeHtml(getAssignedTaskLabel(letterType) || task.type || 'Surat Administrasi');
+    const typeLabel = escapeHtml((task.jenis_pengajuan === 'kelompok' && task.type) || getAssignedTaskLabel(letterType) || task.type || 'Surat Administrasi');
     const nomor = escapeHtml(task.nomor_surat || '-');
     const detailButton = resolveTendikReviewRenderer(letterType)
         ? `<button class="tendik-history-detail-btn text-xs font-bold text-teal-800 hover:underline transition-colors" data-id="${escapeHtml(String(task.id ?? ''))}" data-letter-type="${escapeHtml(letterType)}">Lihat Detail</button>`

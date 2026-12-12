@@ -76,7 +76,7 @@ export function toTendikListItem(row: TendikTaskRow): TendikListItem {
     return {
         id: String(row.id ?? ''),
         letterType,
-        label: getAssignedTaskLabel(row.letter_type) || row.type || 'Surat Administrasi',
+        label: (row.jenis_pengajuan === 'kelompok' && row.type) || getAssignedTaskLabel(row.letter_type) || row.type || 'Surat Administrasi',
         status: String(row.status ?? ''),
         studentName: row.student_name || '',
         nim: row.nim || '',

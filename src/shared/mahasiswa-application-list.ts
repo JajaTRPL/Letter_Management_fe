@@ -77,7 +77,8 @@ export function toMahasiswaListItem(app: any): MahasiswaListItem {
     return {
         id: String(app?.id ?? ''),
         letterType,
-        label: app?.scholarship_name || getLetterLabel(letterType),
+        label: app?.scholarship_name
+            || (app?.jenis_pengajuan === 'kelompok' ? `${getLetterLabel(letterType)} (Kelompok)` : getLetterLabel(letterType)),
         status,
         statusLabel: getLetterStatusLabel(status, 'student-list'),
         statusTone: getLetterStatusTone(status, 'student-history'),
