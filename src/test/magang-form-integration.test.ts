@@ -24,17 +24,19 @@ const m = vi.hoisted(() => ({
 vi.mock('../shared/api-client', () => ({
     apiFetch: vi.fn(async (url: string, options: { method?: string; body?: unknown; isFormData?: boolean } = {}) => {
         m.apiCalls.push({ url, method: options.method, body: options.body, isFormData: options.isFormData });
+        // Draft/submit now carry ?jenis=individu|kelompok; match on the path.
+        const path = url.split('?')[0];
 
-        if (url === '/api/mahasiswa/surat-pengantar-magang/draft' && !options.method) {
+        if (path === '/api/mahasiswa/surat-pengantar-magang/draft' && !options.method) {
             return response(m.draftJson);
         }
         if (url === '/api/mahasiswa/surat-pengantar-magang/applications') {
             return response({ applications: [] });
         }
-        if (url === '/api/mahasiswa/surat-pengantar-magang/draft' && options.method === 'POST') {
+        if (path === '/api/mahasiswa/surat-pengantar-magang/draft' && options.method === 'POST') {
             return response({ application: m.savedApplication });
         }
-        if (url === '/api/mahasiswa/surat-pengantar-magang/submit' && options.method === 'POST') {
+        if (path === '/api/mahasiswa/surat-pengantar-magang/submit' && options.method === 'POST') {
             return response({ application: { ...m.savedApplication, status: 'Submitted' } });
         }
         if (url === '/api/mahasiswa/surat-pengantar-magang/5') {
@@ -249,7 +251,8 @@ describe('Surat Pengantar Magang Mahasiswa form integration', () => {
         clickFormElement('btn-next-step');
         await flushFormEvents();
 
-        expect(findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-pengantar-magang/submit', 'POST')).toBeDefined();
+        // Submit names the jenis so it never picks the other type's draft/revision.
+        expect(findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-pengantar-magang/submit?jenis=individu', 'POST')).toBeDefined();
     });
 
     it('cleans old upload listeners when the form remounts', async () => {

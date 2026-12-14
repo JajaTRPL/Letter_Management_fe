@@ -197,7 +197,7 @@ export const renderSuratPengantarMagangForm = async (options: MagangFormOptions 
     renderLoading();
 
     try {
-        const draftData = await fetchDraftData();
+        const draftData = await fetchDraftData(options.jenis);
         profileData = mergeMahasiswaProfileDisplay({
             profile_summary: draftData.profile_summary,
             user: draftData.user,
@@ -223,7 +223,9 @@ export const renderSuratPengantarMagangForm = async (options: MagangFormOptions 
         }
 
         if (!application) {
-            const activeApplication = await fetchLatestActiveApplication();
+            // Individu and Kelompok are independent: an in-process letter of
+            // one type must not block filing the other type.
+            const activeApplication = await fetchLatestActiveApplication(options.jenis);
             if (activeApplication) {
                 renderSuratPengantarMagangDetail(activeApplication.id);
                 return;
@@ -319,8 +321,13 @@ function emptyProfileData(): ProfileViewData {
     };
 }
 
-const fetchDraftData = async () => {
-    const response = await apiFetch(MAGANG_MAHASISWA_ENDPOINTS.draft, {
+// Individu and Kelompok drafts/revisions are kept apart per jenis.
+const withJenisQuery = (endpoint: string, jenis?: MagangJenisPengajuan): string => (
+    jenis ? `${endpoint}?jenis=${encodeURIComponent(jenis)}` : endpoint
+);
+
+const fetchDraftData = async (jenis?: MagangJenisPengajuan) => {
+    const response = await apiFetch(withJenisQuery(MAGANG_MAHASISWA_ENDPOINTS.draft, jenis), {
         cache: 'no-store',
     });
 
@@ -331,7 +338,7 @@ const fetchDraftData = async () => {
     return await response.json();
 };
 
-const fetchLatestActiveApplication = async (): Promise<MagangApplication | null> => {
+const fetchLatestActiveApplication = async (jenis?: MagangJenisPengajuan): Promise<MagangApplication | null> => {
     const response = await apiFetch(MAGANG_MAHASISWA_ENDPOINTS.applications, {
         cache: 'no-store',
     });
@@ -342,7 +349,8 @@ const fetchLatestActiveApplication = async (): Promise<MagangApplication | null>
 
     const payload = await response.json();
     const applications = (payload.applications || []) as MagangApplication[];
-    return applications.find((item) => activeReadonlyStatuses.includes(item.status)) || null;
+    return applications.find((item) => activeReadonlyStatuses.includes(item.status)
+        && (!jenis || magangJenisOf(item) === jenis)) || null;
 };
 
 // Profile display is now sourced via the shared mahasiswa-profile-source
@@ -998,7 +1006,7 @@ const submitApplication = async () => {
     renderForm();
 
     try {
-        const response = await apiFetch(MAGANG_MAHASISWA_ENDPOINTS.submit, {
+        const response = await apiFetch(withJenisQuery(MAGANG_MAHASISWA_ENDPOINTS.submit, jenisPengajuan), {
             method: 'POST',
         });
 
@@ -1135,7 +1143,7 @@ const attachDetailEvents = (detailApplication: MagangApplication, origin: Mahasi
     });
     document.getElementById('btn-edit-revision')?.addEventListener('click', () => {
         if (detailApplication.status === LETTER_WORKFLOW_STATUS.REVISION) {
-            renderSuratPengantarMagangForm();
+            renderSuratPengantarMagangForm({ jenis: magangJenisOf(detailApplication) });
         }
     });
     document.getElementById('btn-complete-application')?.addEventListener('click', () => {

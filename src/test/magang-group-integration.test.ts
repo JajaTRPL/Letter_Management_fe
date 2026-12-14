@@ -24,19 +24,21 @@ const m = vi.hoisted(() => ({
 vi.mock('../shared/api-client', () => ({
     apiFetch: vi.fn(async (url: string, options: { method?: string; body?: unknown; isFormData?: boolean } = {}) => {
         m.apiCalls.push({ url, method: options.method, body: options.body, isFormData: options.isFormData });
+        // Draft/submit now carry ?jenis=individu|kelompok; match on the path.
+        const path = url.split('?')[0];
 
         if (url.startsWith('/api/mahasiswa/surat-pengantar-magang/lookup-nim?nim=')) {
             const nim = decodeURIComponent(url.split('nim=')[1] || '');
             const result = m.lookup[nim] ?? { ok: false, body: { message: `NIM ${nim} tidak terdaftar sebagai mahasiswa.` } };
             return response(result.body, result.ok ? 200 : 422);
         }
-        if (url === '/api/mahasiswa/surat-pengantar-magang/draft' && !options.method) {
+        if (path === '/api/mahasiswa/surat-pengantar-magang/draft' && !options.method) {
             return response(m.draftJson);
         }
         if (url === '/api/mahasiswa/surat-pengantar-magang/applications') {
             return response({ applications: [] });
         }
-        if (url === '/api/mahasiswa/surat-pengantar-magang/draft' && options.method === 'POST') {
+        if (path === '/api/mahasiswa/surat-pengantar-magang/draft' && options.method === 'POST') {
             return response({ application: m.savedApplication });
         }
 
@@ -217,6 +219,12 @@ describe('Surat Pengantar Magang kelompok', () => {
         await renderSuratPengantarMagangForm({ jenis: 'individu' });
         clickFormElement('btn-next-step');
         expect(document.getElementById('magang-group-section')?.textContent).toContain('Anggota Satu');
+    });
+
+    it('asks the server for the draft of the chosen jenis only', async () => {
+        await renderSuratPengantarMagangForm({ jenis: 'kelompok' });
+        expect(findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-pengantar-magang/draft?jenis=kelompok')).toBeDefined();
+        expect(findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-pengantar-magang/draft')).toBeUndefined();
     });
 
     it('helpers label, parse and escape group data', () => {
