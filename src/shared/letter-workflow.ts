@@ -7,6 +7,8 @@ export const LETTER_WORKFLOW_STATUS = {
     APPROVED_KAPRODI: 'Approved_Kaprodi',
     READY_FOR_STUDENT_REVIEW: 'Ready_For_Student_Review',
     COMPLETED: 'Completed',
+    /** The student chose not to continue a revision. Terminal. */
+    CANCELLED: 'Cancelled',
 } as const;
 
 export type LetterWorkflowStatus = typeof LETTER_WORKFLOW_STATUS[keyof typeof LETTER_WORKFLOW_STATUS];
@@ -64,6 +66,7 @@ const {
     APPROVED_KAPRODI,
     READY_FOR_STUDENT_REVIEW,
     COMPLETED,
+    CANCELLED,
 } = LETTER_WORKFLOW_STATUS;
 
 export const EDITABLE_LETTER_STATUSES = [DRAFT, REVISION] as const;
@@ -73,7 +76,7 @@ export const ACTIVE_READONLY_LETTER_STATUSES = [
     APPROVED_KAPRODI,
     READY_FOR_STUDENT_REVIEW,
 ] as const;
-export const TERMINAL_LETTER_STATUSES = [COMPLETED, REJECTED] as const;
+export const TERMINAL_LETTER_STATUSES = [COMPLETED, REJECTED, CANCELLED] as const;
 export const STUDENT_PROCESSING_STATUSES = [
     SUBMITTED,
     APPROVED_TENDIK,
@@ -90,6 +93,7 @@ const DEFAULT_STATUS_LABELS: Record<string, string> = {
     [APPROVED_KAPRODI]: 'Diparaf — Menunggu Tanda Tangan Departemen',
     [READY_FOR_STUDENT_REVIEW]: 'Siap Ditinjau Mahasiswa',
     [COMPLETED]: 'Surat Selesai & Terbit',
+    [CANCELLED]: 'Pengajuan Dibatalkan',
 };
 
 const STUDENT_LIST_STATUS_LABELS: Record<string, string> = {
@@ -101,6 +105,7 @@ const STUDENT_LIST_STATUS_LABELS: Record<string, string> = {
     [REVISION]: 'Perlu Revisi',
     [REJECTED]: 'Pengajuan Ditolak',
     [COMPLETED]: 'Selesai & Terbit',
+    [CANCELLED]: 'Dibatalkan',
 };
 
 const TENDIK_REVIEW_STATUS_LABELS: Record<string, string> = {
@@ -111,6 +116,7 @@ const TENDIK_REVIEW_STATUS_LABELS: Record<string, string> = {
     [APPROVED_KAPRODI]: 'Diparaf Ketua Program Studi',
     [READY_FOR_STUDENT_REVIEW]: 'Siap Ditinjau Mahasiswa',
     [COMPLETED]: 'Selesai',
+    [CANCELLED]: 'Dibatalkan Mahasiswa',
 };
 
 const AKADEMIK_REVIEW_STATUS_LABELS: Record<string, string> = {
@@ -129,6 +135,7 @@ const TENDIK_HISTORY_STATUS_LABELS: Record<string, string> = {
     [COMPLETED]: 'Selesai & Terbit',
     [REVISION]: 'Dalam Revisi',
     [REJECTED]: 'Ditolak',
+    [CANCELLED]: 'Dibatalkan Mahasiswa',
 };
 
 const STATUS_LABELS_BY_VARIANT: Record<LetterStatusLabelVariant, Record<string, string>> = {
@@ -187,6 +194,7 @@ export const getLetterStatusTone = (
         if (key === COMPLETED) return 'bg-teal-50 text-teal-600';
         if (key === READY_FOR_STUDENT_REVIEW || key === REVISION) return 'bg-amber-50 text-amber-600';
         if (key === REJECTED) return 'bg-[#FEE2E2] text-red-900';
+        if (key === CANCELLED) return 'bg-gray-100 text-gray-600';
         return 'bg-[#E0F2FE] text-[#0369A1]';
     }
 
@@ -194,6 +202,7 @@ export const getLetterStatusTone = (
         if (key === COMPLETED) return 'bg-teal-50 text-teal-600 border-teal-100';
         if (key === READY_FOR_STUDENT_REVIEW || key === REVISION) return 'bg-amber-50 text-amber-600 border-amber-100';
         if (key === REJECTED) return 'bg-red-50 text-red-600 border-red-100';
+        if (key === CANCELLED) return 'bg-gray-100 text-gray-600 border-gray-200';
         return 'bg-blue-50 text-blue-600 border-blue-100';
     }
 
@@ -201,6 +210,7 @@ export const getLetterStatusTone = (
         if (key === 'Menunggu Verifikasi' || key === SUBMITTED) return 'bg-[#FEF08A]/60 text-yellow-800';
         if (key === APPROVED_TENDIK || key === APPROVED_KAPRODI) return 'bg-[#E0F2FE] text-[#0284C7]';
         if (key === REJECTED) return 'bg-[#FEE2E2] text-[#DC2626]';
+        if (key === CANCELLED) return 'bg-gray-100 text-gray-600';
         if (key === REVISION) return 'bg-[#FEF08A] text-[#A16207]';
         if (key === READY_FOR_STUDENT_REVIEW || key === COMPLETED) return 'bg-[#D1FAE5] text-[#059669]';
         return 'bg-gray-100 text-gray-600';
@@ -208,6 +218,7 @@ export const getLetterStatusTone = (
 
     if (variant === 'tendik-review' || variant === 'akademik-review') {
         if (key === REJECTED) return 'bg-red-50 text-red-600 border-red-200';
+        if (key === CANCELLED) return 'bg-gray-100 text-gray-600 border-gray-200';
         if (key === REVISION) return 'bg-yellow-50 text-yellow-700 border-yellow-200';
         if (key === COMPLETED || (variant === 'akademik-review' && key === APPROVED_KAPRODI)) {
             return 'bg-emerald-50 text-emerald-600 border-emerald-200';
@@ -217,6 +228,7 @@ export const getLetterStatusTone = (
 
     if (key === REVISION) return 'bg-amber-50 text-amber-700 border-amber-100';
     if (key === REJECTED) return 'bg-red-50 text-red-700 border-red-100';
+    if (key === CANCELLED) return 'bg-gray-100 text-gray-600 border-gray-200';
     if (key === COMPLETED) return 'bg-teal-50 text-teal-700 border-teal-100';
     if ((EDITABLE_LETTER_STATUSES as readonly string[]).includes(key)) return 'bg-gray-50 text-gray-600 border-gray-100';
     return 'bg-blue-50 text-blue-700 border-blue-100';

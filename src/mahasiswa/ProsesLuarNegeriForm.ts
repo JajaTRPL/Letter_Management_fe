@@ -1,4 +1,5 @@
 import { renderDashboardLayout } from '../dashboard/DashboardLayout';
+import { renderCancelledBanner, startRevisionEntry } from '../shared/revision-cancellation';
 import { describeApiError, describeFetchFailure } from '../shared/api-error';
 import { renderDashboardLoadingState } from '../shared/ui-primitives';
 import { apiFetch } from '../shared/api-client';
@@ -879,6 +880,7 @@ const renderDetailContent = (detailApplication: ProsesLuarNegeriApplication, vie
 
         ${status === LETTER_WORKFLOW_STATUS.REVISION ? renderRevisionBanner(detailApplication.revision_note) : ''}
         ${status === LETTER_WORKFLOW_STATUS.REJECTED ? renderRejectedBanner(detailApplication.rejection_reason) : ''}
+        ${status === LETTER_WORKFLOW_STATUS.CANCELLED ? renderCancelledBanner() : ''}
 
         ${renderDetailInfoCard('Informasi Surat', [
             ['Jenis Surat', getLetterLabel(LETTER_TYPES.PROSES_LUAR_NEGERI)],
@@ -923,7 +925,13 @@ const attachDetailEvents = (detailApplication: ProsesLuarNegeriApplication, orig
     document.getElementById('btn-detail-back')?.addEventListener('click', () => goToMahasiswaDetailOrigin(origin));
     document.getElementById('btn-edit-revision')?.addEventListener('click', () => {
         if (detailApplication.status === LETTER_WORKFLOW_STATUS.REVISION) {
-            renderProsesLuarNegeriForm(true);
+            // Ask first: continue the revision, or cancel this letter.
+            void startRevisionEntry({
+                letterType: LETTER_TYPES.PROSES_LUAR_NEGERI,
+                applicationId: detailApplication.id,
+                onContinue: () => { renderProsesLuarNegeriForm(true); },
+                onCancelled: () => { void renderProsesLuarNegeriDetail(detailApplication.id, { origin }); },
+            });
         }
     });
     document.getElementById('btn-complete-application')?.addEventListener('click', () => {

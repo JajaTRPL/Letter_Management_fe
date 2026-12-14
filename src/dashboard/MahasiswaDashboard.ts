@@ -1,4 +1,6 @@
 import { renderDashboardLayout } from './DashboardLayout';
+import { LETTER_TYPES } from '../shared/letter-workflow';
+import { startRevisionEntry } from '../shared/revision-cancellation';
 import { renderProfilMahasiswa } from '../mahasiswa/ProfilMahasiswa';
 import { renderScholarshipDetail, renderScholarshipForm } from '../mahasiswa/ScholarshipForm';
 import { renderSuratPengantarMagangDetail } from '../mahasiswa/SuratPengantarMagangForm';
@@ -280,7 +282,7 @@ const renderLetterTrackingCard = (item: TrackingItem): string => {
             ${renderRevisionNoteBox(item.revisionNote)}
         `;
         actionsHtml = `
-            <button data-action="fix-scholarship-revision" class="${TRACKING_CTA_DANGER}">
+            <button data-action="fix-scholarship-revision" data-id="${item.id}" class="${TRACKING_CTA_DANGER}">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 LIHAT CATATAN & PERBAIKI
             </button>
@@ -378,8 +380,8 @@ export const renderMahasiswaDashboard = async () => {
         `
         : '';
 
-    const { COMPLETED, REJECTED, REVISION } = LETTER_WORKFLOW_STATUS;
-    const diproses = applications.filter((app: any) => ![COMPLETED, REJECTED, REVISION].includes(app.status)).length;
+    const { COMPLETED, REJECTED, REVISION, CANCELLED } = LETTER_WORKFLOW_STATUS;
+    const diproses = applications.filter((app: any) => ![COMPLETED, REJECTED, REVISION, CANCELLED].includes(app.status)).length;
     const direvisi = applications.filter((app: any) => app.status === REVISION).length;
     const selesai = applications.filter((app: any) => app.status === COMPLETED).length;
 
@@ -402,7 +404,8 @@ export const renderMahasiswaDashboard = async () => {
         .filter((booking) => isActivePeminjamanBooking(booking))
         .sort((a, b) => new Date(a.start_at).getTime() - new Date(b.start_at).getTime());
 
-    const allActive = applications.filter((app: any) => ![COMPLETED, REJECTED].includes(app.status));
+    // Cancelled (student abandoned a revision) is terminal like Rejected.
+    const allActive = applications.filter((app: any) => ![COMPLETED, REJECTED, CANCELLED].includes(app.status));
     const activeItems = allActive.map(toTrackingItem);
     const peminjamanTrackingHtml = peminjamanResult.error
         ? `<div role="alert" class="col-span-full rounded-2xl border border-red-100 bg-red-50 px-4 py-6 text-center text-sm font-semibold text-red-700">${escapeHtml(peminjamanResult.error)}</div>`
@@ -522,7 +525,18 @@ export const renderMahasiswaDashboard = async () => {
 
         document.querySelectorAll('[data-action="fix-scholarship-revision"]').forEach((button) => {
             button.addEventListener('click', () => {
-                renderScholarshipForm();
+                const id = (button as HTMLElement).dataset.id;
+                if (!id) {
+                    renderScholarshipForm();
+                    return;
+                }
+                // Ask first: continue the revision, or cancel this letter.
+                void startRevisionEntry({
+                    letterType: LETTER_TYPES.SURAT_PERMOHONAN_BEASISWA,
+                    applicationId: id,
+                    onContinue: () => { renderScholarshipForm(); },
+                    onCancelled: () => { void renderMahasiswaDashboard(); },
+                });
             });
         });
 

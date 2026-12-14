@@ -1,4 +1,6 @@
 // `renderAdministrasiSurat` is loaded lazily inside the back-button handler so
+import { LETTER_TYPES } from '../shared/letter-workflow';
+import { renderCancelledBanner, startRevisionEntry } from '../shared/revision-cancellation';
 // the Beasiswa form does not statically depend on the AdministrasiSurat page —
 // that page↔page edge is part of the inherited import cycle (C1). Identical
 // behavior; the dynamic import matches the app's existing navigation convention.
@@ -787,6 +789,7 @@ export const renderScholarshipDetail = async (applicationId: number | string, op
                 ${isReadyForReview ? renderMenungguKonfirmasiBanner() : ''}
                 ${isRevision ? renderRevisionBanner(application.revision_note) : ''}
                 ${isRejected ? renderRejectedBanner(application.rejection_reason) : ''}
+                ${status === LETTER_WORKFLOW_STATUS.CANCELLED ? renderCancelledBanner() : ''}
 
                 ${renderDetailInfoCard('Informasi Surat', [
                     ['Jenis Surat', 'Surat Permohonan Beasiswa'],
@@ -889,8 +892,19 @@ export const renderScholarshipDetail = async (applicationId: number | string, op
         });
 
         document.getElementById('btn-revise')?.addEventListener('click', () => {
-            cleanupGeneratedLetterPreview();
-            void renderScholarshipForm();
+            // Ask first: continue the revision, or cancel this letter.
+            void startRevisionEntry({
+                letterType: LETTER_TYPES.SURAT_PERMOHONAN_BEASISWA,
+                applicationId: application.id,
+                onContinue: () => {
+                    cleanupGeneratedLetterPreview();
+                    void renderScholarshipForm();
+                },
+                onCancelled: () => {
+                    cleanupGeneratedLetterPreview();
+                    void renderScholarshipDetail(application.id, { origin });
+                },
+            });
         });
 
         document.getElementById('btn-complete')?.addEventListener('click', () => {

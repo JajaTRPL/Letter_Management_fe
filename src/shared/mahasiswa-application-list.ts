@@ -63,6 +63,7 @@ const STATUS_OPTIONS: readonly ListOption[] = [
     LETTER_WORKFLOW_STATUS.REVISION,
     LETTER_WORKFLOW_STATUS.REJECTED,
     LETTER_WORKFLOW_STATUS.COMPLETED,
+    LETTER_WORKFLOW_STATUS.CANCELLED,
 ].map((status) => ({ value: status, label: getLetterStatusLabel(status, 'student-list') }));
 
 export const mahasiswaListFilters: readonly ListFilterDefinition[] = [

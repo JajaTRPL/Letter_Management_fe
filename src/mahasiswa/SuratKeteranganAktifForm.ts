@@ -1,4 +1,6 @@
 import { renderDashboardLayout } from '../dashboard/DashboardLayout';
+import { renderCancelledBanner, startRevisionEntry } from '../shared/revision-cancellation';
+import { LETTER_TYPES } from '../shared/letter-workflow';
 import { describeApiError, describeFetchFailure } from '../shared/api-error';
 import { renderDashboardLoadingState } from '../shared/ui-primitives';
 import { apiFetch } from '../shared/api-client';
@@ -946,6 +948,7 @@ const renderDetailContent = (detailApplication: AktifApplication, viewProfile: P
 
         ${status === LETTER_WORKFLOW_STATUS.REVISION ? renderRevisionBanner(detailApplication.revision_note) : ''}
         ${status === LETTER_WORKFLOW_STATUS.REJECTED ? renderRejectedBanner(detailApplication.rejection_reason) : ''}
+        ${status === LETTER_WORKFLOW_STATUS.CANCELLED ? renderCancelledBanner() : ''}
 
         ${renderDetailInfoCard('Informasi Surat', [
             ['Jenis Surat', 'Surat Keterangan Aktif'],
@@ -996,7 +999,13 @@ const attachDetailEvents = (detailApplication: AktifApplication, origin: Mahasis
     document.getElementById('btn-detail-back')?.addEventListener('click', () => goToMahasiswaDetailOrigin(origin));
     document.getElementById('btn-edit-revision')?.addEventListener('click', () => {
         if (detailApplication.status === LETTER_WORKFLOW_STATUS.REVISION) {
-            renderSuratKeteranganAktifForm(true);
+            // Ask first: continue the revision, or cancel this letter.
+            void startRevisionEntry({
+                letterType: LETTER_TYPES.SURAT_KETERANGAN_AKTIF,
+                applicationId: detailApplication.id,
+                onContinue: () => { renderSuratKeteranganAktifForm(true); },
+                onCancelled: () => { void renderSuratKeteranganAktifDetail(detailApplication.id, { origin }); },
+            });
         }
     });
     document.getElementById('btn-complete-application')?.addEventListener('click', () => {

@@ -17,6 +17,7 @@ export interface LetterTimelineApplication {
     completed_at?: string | null;
     rejected_at?: string | null;
     revised_at?: string | null;
+    updated_at?: string | null;
 }
 
 export const LETTER_APPROVAL_STEP_LABELS = {
@@ -28,6 +29,7 @@ export const LETTER_APPROVAL_STEP_LABELS = {
     completed: 'Selesai',
     revision: 'Dikembalikan untuk Revisi',
     rejected: 'Pengajuan Ditolak',
+    cancelled: 'Dibatalkan oleh Mahasiswa',
 } as const;
 
 type StepState = 'done' | 'current' | 'pending';
@@ -73,6 +75,16 @@ export function buildLetterApprovalSteps(application: LetterTimelineApplication)
         const steps: Step[] = [{ label: L.submitted, timestamp: submittedAt, state: 'done' }];
         if (tendikAt) steps.push({ label: L.tendik, timestamp: tendikAt, state: 'done' });
         steps.push({ label: L.revision, timestamp: application?.revised_at ?? null, state: 'done' });
+        return steps;
+    }
+
+    // The student chose not to continue the revision. No dedicated timestamp
+    // column exists; the row is not touched afterwards, so updated_at is it.
+    if (status === LETTER_WORKFLOW_STATUS.CANCELLED) {
+        const steps: Step[] = [{ label: L.submitted, timestamp: submittedAt, state: 'done' }];
+        if (tendikAt) steps.push({ label: L.tendik, timestamp: tendikAt, state: 'done' });
+        steps.push({ label: L.revision, timestamp: application?.revised_at ?? null, state: 'done' });
+        steps.push({ label: L.cancelled, timestamp: application?.updated_at ?? null, state: 'done' });
         return steps;
     }
 

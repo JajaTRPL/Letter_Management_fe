@@ -1,4 +1,6 @@
 import { renderDashboardLayout } from '../dashboard/DashboardLayout';
+import { renderCancelledBanner, startRevisionEntry } from '../shared/revision-cancellation';
+import { LETTER_TYPES } from '../shared/letter-workflow';
 import { describeApiError, describeFetchFailure } from '../shared/api-error';
 import { renderDashboardLoadingState } from '../shared/ui-primitives';
 import { apiFetch } from '../shared/api-client';
@@ -1062,6 +1064,7 @@ const renderDetailContent = (detailApplication: MagangApplication, viewProfile: 
 
         ${status === LETTER_WORKFLOW_STATUS.REVISION ? renderRevisionBanner(detailApplication.revision_note) : ''}
         ${status === LETTER_WORKFLOW_STATUS.REJECTED ? renderRejectedBanner(detailApplication.rejection_reason) : ''}
+        ${status === LETTER_WORKFLOW_STATUS.CANCELLED ? renderCancelledBanner() : ''}
 
         ${renderDetailInfoCard('Informasi Surat', [
             ['Jenis Surat', magangLetterLabel(detailApplication)],
@@ -1143,7 +1146,13 @@ const attachDetailEvents = (detailApplication: MagangApplication, origin: Mahasi
     });
     document.getElementById('btn-edit-revision')?.addEventListener('click', () => {
         if (detailApplication.status === LETTER_WORKFLOW_STATUS.REVISION) {
-            renderSuratPengantarMagangForm({ jenis: magangJenisOf(detailApplication) });
+            // Ask first: continue the revision, or cancel this letter.
+            void startRevisionEntry({
+                letterType: LETTER_TYPES.SURAT_PENGANTAR_MAGANG,
+                applicationId: detailApplication.id,
+                onContinue: () => { renderSuratPengantarMagangForm({ jenis: magangJenisOf(detailApplication) }); },
+                onCancelled: () => { void renderSuratPengantarMagangDetail(detailApplication.id, { origin }); },
+            });
         }
     });
     document.getElementById('btn-complete-application')?.addEventListener('click', () => {
