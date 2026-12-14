@@ -38,6 +38,9 @@ import { showError, showSuccess, showWarning } from '../shared/toast';
 import {
     attachBlurDigitsOnly,
     attachBlurTitleCase,
+    cleanAddressPart,
+    cleanComposedAddress,
+    cleanJabatanPenerima,
     titleCaseIndonesian,
 } from '../shared/formatters';
 import {
@@ -898,17 +901,41 @@ const wirePhase2AFormatters = () => {
     // Digits-only blur normalization. No passLiteralDash — postal codes are numeric.
     const kodePos = byId('kode_pos');
     if (kodePos) attachBlurDigitsOnly(kodePos);
+
+    // The letter template adds its own ", " between address parts and "Yth."
+    // before the recipient, so strip ones the student typed (avoids ",," and
+    // "Yth. Yth." in the letter). Registered after the title-case listeners
+    // so it runs on their output.
+    const cleanOnBlur = (id: string, clean: (value: string) => string) => {
+        const el = document.getElementById(id) as HTMLInputElement | HTMLTextAreaElement | null;
+        if (!el) return;
+        el.addEventListener('blur', () => {
+            const next = clean(el.value);
+            if (next !== el.value) el.value = next;
+        });
+    };
+    MAGANG_ADDRESS_PART_FIELDS.forEach(id => cleanOnBlur(id, cleanAddressPart));
+    cleanOnBlur('jabatan_penerima', cleanJabatanPenerima);
 };
 
+const MAGANG_ADDRESS_PART_FIELDS = [
+    'alamat_jalan',
+    'alamat_kelurahan',
+    'alamat_kecamatan',
+    'alamat_kota_kabupaten',
+    'alamat_provinsi',
+    'kode_pos',
+] as const;
+
 const collectStep2Values = () => {
-    formData.jabatan_penerima = readInputValue('jabatan_penerima');
+    formData.jabatan_penerima = cleanJabatanPenerima(readInputValue('jabatan_penerima'));
     formData.nama_perusahaan = readInputValue('nama_perusahaan');
-    formData.alamat_jalan = readInputValue('alamat_jalan');
-    formData.alamat_kelurahan = readInputValue('alamat_kelurahan');
-    formData.alamat_kecamatan = readInputValue('alamat_kecamatan');
-    formData.alamat_kota_kabupaten = readInputValue('alamat_kota_kabupaten');
-    formData.alamat_provinsi = readInputValue('alamat_provinsi');
-    formData.kode_pos = readInputValue('kode_pos');
+    formData.alamat_jalan = cleanAddressPart(readInputValue('alamat_jalan'));
+    formData.alamat_kelurahan = cleanAddressPart(readInputValue('alamat_kelurahan'));
+    formData.alamat_kecamatan = cleanAddressPart(readInputValue('alamat_kecamatan'));
+    formData.alamat_kota_kabupaten = cleanAddressPart(readInputValue('alamat_kota_kabupaten'));
+    formData.alamat_provinsi = cleanAddressPart(readInputValue('alamat_provinsi'));
+    formData.kode_pos = cleanAddressPart(readInputValue('kode_pos'));
     formData.peran = readInputValue('peran');
     formData.tgl_mulai = readInputValue('tgl_mulai');
     formData.tgl_selesai = readInputValue('tgl_selesai');
@@ -1097,17 +1124,17 @@ const renderDetailContent = (detailApplication: MagangApplication, viewProfile: 
         ` : ''}
 
         ${renderDetailInfoCard('Detail Pengajuan', [
-            ['Jabatan Penerima / Tujuan Surat', valueOrEmpty(detailApplication.jabatan_penerima) || valueOrEmpty(detailApplication.nama_penerima)],
+            ['Jabatan Penerima / Tujuan Surat', cleanJabatanPenerima(detailApplication.jabatan_penerima) || valueOrEmpty(detailApplication.nama_penerima)],
             ['Nama Perusahaan/Instansi', valueOrEmpty(detailApplication.nama_perusahaan)],
         ])}
 
         ${renderDetailInfoCard('Alamat Perusahaan', [
-            ['Alamat Jalan', valueOrEmpty(detailApplication.alamat_jalan) || valueOrEmpty(detailApplication.alamat_perusahaan)],
-            ['Kelurahan/Desa', valueOrEmpty(detailApplication.alamat_kelurahan)],
-            ['Kecamatan', valueOrEmpty(detailApplication.alamat_kecamatan)],
-            ['Kota/Kabupaten', valueOrEmpty(detailApplication.alamat_kota_kabupaten)],
-            ['Provinsi', valueOrEmpty(detailApplication.alamat_provinsi)],
-            ['Kode Pos', valueOrEmpty(detailApplication.kode_pos)],
+            ['Alamat Jalan', cleanAddressPart(detailApplication.alamat_jalan) || cleanComposedAddress(detailApplication.alamat_perusahaan)],
+            ['Kelurahan/Desa', cleanAddressPart(detailApplication.alamat_kelurahan)],
+            ['Kecamatan', cleanAddressPart(detailApplication.alamat_kecamatan)],
+            ['Kota/Kabupaten', cleanAddressPart(detailApplication.alamat_kota_kabupaten)],
+            ['Provinsi', cleanAddressPart(detailApplication.alamat_provinsi)],
+            ['Kode Pos', cleanAddressPart(detailApplication.kode_pos)],
         ])}
 
         ${renderDetailInfoCard('Informasi Kegiatan', [

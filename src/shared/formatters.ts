@@ -46,6 +46,42 @@ export const trimAndCollapseWhitespace = (value: string): string => {
 };
 
 /**
+ * The letter template already separates address parts with ", ", so drop
+ * commas/semicolons typed at the end ("Kec. Sukasari," -> "Kec. Sukasari").
+ * Mirrors SuratPengantarMagangApplication::cleanAddressPart in the backend.
+ */
+export const cleanAddressPart = (value: string | null | undefined): string => {
+    if (!value) return '';
+    return String(value).trim().replace(/[\s,;]+$/, '');
+};
+
+/**
+ * Tidy a full one-line company address saved by older forms:
+ * ",," -> ",", "Kec. Kec. X" -> "Kec. X", "Kel. Kel. X" -> "Kel. X",
+ * and no trailing comma.
+ */
+export const cleanComposedAddress = (value: string | null | undefined): string => {
+    if (!value) return '';
+    return String(value)
+        .replace(/\s*,(\s*,)+/g, ',')
+        .replace(/\b(Kec)\.\s*(?=kec(amatan)?\b)/gi, '')
+        .replace(/\b(Kel)\.\s*(?=(kel(urahan)?|desa|ds)\b)/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim()
+        .replace(/[\s,;]+$/, '');
+};
+
+/**
+ * The letter template already writes "Yth." before the recipient title, so
+ * drop a "Yth." typed at the start ("Yth.Executive ..." -> "Executive ...").
+ * Mirrors SuratPengantarMagangApplication::cleanJabatanPenerima in the backend.
+ */
+export const cleanJabatanPenerima = (value: string | null | undefined): string => {
+    if (!value) return '';
+    return String(value).trim().replace(/^(yth\.?\s*)+/i, '').trim();
+};
+
+/**
  * Trim and lowercase an email-shaped string. Idempotent.
  */
 export const lowercaseEmail = (value: string): string => {

@@ -17,6 +17,7 @@ import {
     magangLetterLabel,
     renderMagangGroupMembersTable,
 } from './magang-group';
+import { cleanAddressPart, cleanComposedAddress, cleanJabatanPenerima } from './formatters';
 
 export type MagangReviewResponse = {
     application: MagangApplication;
@@ -155,7 +156,7 @@ export function buildMagangReviewerView(
             { label: 'No. Telepon', value: reviewerShellValueOrDash(profile?.no_hp ?? profile?.no_telp) },
         ],
         detailRows: [
-            { label: 'Jabatan Penerima / Tujuan Surat', value: reviewerShellValueOrDash(app.jabatan_penerima || app.nama_penerima) },
+            { label: 'Jabatan Penerima / Tujuan Surat', value: reviewerShellValueOrDash(cleanJabatanPenerima(app.jabatan_penerima) || app.nama_penerima) },
             { label: 'Nama Perusahaan/Instansi', value: reviewerShellValueOrDash(app.nama_perusahaan) },
             { label: 'Posisi Magang', value: reviewerShellValueOrDash(app.peran) },
             { label: 'Tanggal Mulai Magang', value: formatReviewerShellDateOnly(app.tgl_mulai) },
@@ -337,19 +338,19 @@ function renderStructuredAddress(app: MagangApplication): string {
     );
 
     if (!hasStructured) {
-        return renderDetailInfoBox('Alamat Perusahaan', reviewerShellValueOrDash(app.alamat_perusahaan), true);
+        return renderDetailInfoBox('Alamat Perusahaan', reviewerShellValueOrDash(cleanComposedAddress(app.alamat_perusahaan)), true);
     }
 
     return `
         <div class="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
             <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Alamat Perusahaan</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${renderDetailInfoBox('Alamat Jalan', reviewerShellValueOrDash(app.alamat_jalan || app.alamat_perusahaan))}
-                ${renderDetailInfoBox('Kelurahan/Desa', reviewerShellValueOrDash(app.alamat_kelurahan))}
-                ${renderDetailInfoBox('Kecamatan', reviewerShellValueOrDash(app.alamat_kecamatan))}
-                ${renderDetailInfoBox('Kota/Kabupaten', reviewerShellValueOrDash(app.alamat_kota_kabupaten))}
-                ${renderDetailInfoBox('Provinsi', reviewerShellValueOrDash(app.alamat_provinsi))}
-                ${renderDetailInfoBox('Kode Pos', reviewerShellValueOrDash(app.kode_pos))}
+                ${renderDetailInfoBox('Alamat Jalan', reviewerShellValueOrDash(cleanAddressPart(app.alamat_jalan) || cleanComposedAddress(app.alamat_perusahaan)))}
+                ${renderDetailInfoBox('Kelurahan/Desa', reviewerShellValueOrDash(cleanAddressPart(app.alamat_kelurahan)))}
+                ${renderDetailInfoBox('Kecamatan', reviewerShellValueOrDash(cleanAddressPart(app.alamat_kecamatan)))}
+                ${renderDetailInfoBox('Kota/Kabupaten', reviewerShellValueOrDash(cleanAddressPart(app.alamat_kota_kabupaten)))}
+                ${renderDetailInfoBox('Provinsi', reviewerShellValueOrDash(cleanAddressPart(app.alamat_provinsi)))}
+                ${renderDetailInfoBox('Kode Pos', reviewerShellValueOrDash(cleanAddressPart(app.kode_pos)))}
             </div>
         </div>
     `;
