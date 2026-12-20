@@ -161,7 +161,7 @@ export function buildMagangReviewerView(
             { label: 'Posisi Magang', value: reviewerShellValueOrDash(app.peran) },
             { label: 'Tanggal Mulai Magang', value: formatReviewerShellDateOnly(app.tgl_mulai) },
             { label: 'Tanggal Selesai Magang', value: formatReviewerShellDateOnly(app.tgl_selesai) },
-            { label: 'Dosen Pembimbing Akademik / DPA', value: reviewerShellValueOrDash(app.dosen_pembimbing_dpa) },
+            { label: 'Dosen Pembimbing Magang', value: reviewerShellValueOrDash(app.dosen_pembimbing_dpa) },
             { label: 'Nomor Surat Pengantar', value: reviewerShellValueOrDash(app.nomor_surat_pengantar || app.nomor_surat) },
         ],
         detailSections: [

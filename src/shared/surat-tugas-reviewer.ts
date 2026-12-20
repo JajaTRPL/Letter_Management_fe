@@ -138,7 +138,7 @@ export function buildSuratTugasReviewerView(
             { label: 'Posisi', value: reviewerShellValueOrDash(app.posisi) },
             { label: 'Tanggal Mulai', value: formatReviewerShellDateOnly(app.tgl_mulai) },
             { label: 'Tanggal Selesai', value: formatReviewerShellDateOnly(app.tgl_selesai) },
-            { label: 'Dosen Pembimbing Akademik / DPA', value: reviewerShellValueOrDash(app.dosen_pembimbing_dpa) },
+            { label: 'Dosen Pembimbing Magang', value: reviewerShellValueOrDash(app.dosen_pembimbing_dpa) },
             { label: 'Nomor Surat Tugas', value: reviewerShellValueOrDash(app.nomor_surat_tugas) },
         ],
         detailTextBlocks: [

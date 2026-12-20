@@ -497,7 +497,7 @@ const renderStepContent = () => {
                     ${renderTextInput('peran', 'Posisi Magang', 'Contoh: Fullstack Developer Intern', formData.peran)}
                     ${renderDateInput('tgl_mulai', 'Tanggal Mulai Magang', formData.tgl_mulai)}
                     ${renderDateInput('tgl_selesai', 'Tanggal Selesai Magang', formData.tgl_selesai)}
-                    ${renderTextInput('dosen_pembimbing_dpa', 'Dosen Pembimbing Akademik / DPA', 'Masukkan nama lengkap Dosen Pembimbing Akademik (DPA)', formData.dosen_pembimbing_dpa)}
+                    ${renderTextInput('dosen_pembimbing_dpa', 'Dosen Pembimbing Magang', 'Masukkan nama lengkap Dosen Pembimbing Magang', formData.dosen_pembimbing_dpa)}
                 </div>
 
                 ${renderSupportingDocumentUploadSection(
@@ -546,7 +546,7 @@ const renderStepContent = () => {
                     ['Posisi Magang', formData.peran],
                     ['Tanggal Mulai Magang', formatIndonesianDate(formData.tgl_mulai)],
                     ['Tanggal Selesai Magang', formatIndonesianDate(formData.tgl_selesai)],
-                    ['Dosen Pembimbing Akademik / DPA', formData.dosen_pembimbing_dpa],
+                    ['Dosen Pembimbing Magang', formData.dosen_pembimbing_dpa],
                 ])}
                 ${renderReviewSection('Dokumen Pendukung', [
                     ['Proposal Kegiatan Magang', supportingDocumentReviewValue('proposal')],
@@ -955,7 +955,7 @@ const validateStep2 = () => {
         ['peran', 'Posisi Magang'],
         ['tgl_mulai', 'Tanggal Mulai Magang'],
         ['tgl_selesai', 'Tanggal Selesai Magang'],
-        ['dosen_pembimbing_dpa', 'Dosen Pembimbing Akademik / DPA'],
+        ['dosen_pembimbing_dpa', 'Dosen Pembimbing Magang'],
     ];
 
     const missing = requiredFields.find(([key]) => !formData[key].trim());
@@ -1141,7 +1141,7 @@ const renderDetailContent = (detailApplication: MagangApplication, viewProfile: 
             ['Posisi Magang', valueOrEmpty(detailApplication.peran)],
             ['Tanggal Mulai Magang', formatIndonesianDate(detailApplication.tgl_mulai)],
             ['Tanggal Selesai Magang', formatIndonesianDate(detailApplication.tgl_selesai)],
-            ['Dosen Pembimbing Akademik / DPA', valueOrEmpty(detailApplication.dosen_pembimbing_dpa)],
+            ['Dosen Pembimbing Magang', valueOrEmpty(detailApplication.dosen_pembimbing_dpa)],
         ])}
 
         ${detailApplication.rentang_tanggal && !detailApplication.tgl_mulai && !detailApplication.tgl_selesai ? renderDetailInfoCard('Rentang Tanggal (data lama)', [

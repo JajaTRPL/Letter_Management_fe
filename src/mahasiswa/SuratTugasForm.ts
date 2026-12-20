@@ -396,7 +396,7 @@ const renderStepContent = () => {
                     ${renderTextInput('nama_perusahaan', 'Nama Perusahaan/Instansi', 'Contoh: Direktorat Teknologi Informasi UGM', formData.nama_perusahaan)}
                     ${renderTextarea('kegiatan', 'Kegiatan', 'Jelaskan kegiatan yang akan dilakukan', formData.kegiatan)}
                     ${renderTextInput('posisi', 'Posisi', 'Contoh: Fullstack Developer Intern', formData.posisi)}
-                    ${renderTextInput('dosen_pembimbing_dpa', 'Dosen Pembimbing Akademik / DPA', 'Masukkan nama lengkap Dosen Pembimbing Akademik (DPA)', formData.dosen_pembimbing_dpa)}
+                    ${renderTextInput('dosen_pembimbing_dpa', 'Dosen Pembimbing Magang', 'Masukkan nama lengkap Dosen Pembimbing Magang', formData.dosen_pembimbing_dpa)}
                     ${renderDateInput('tgl_mulai', 'Tanggal Mulai', formData.tgl_mulai)}
                     ${renderDateInput('tgl_selesai', 'Tanggal Selesai', formData.tgl_selesai)}
                 </div>
@@ -429,7 +429,7 @@ const renderStepContent = () => {
                     ['Nama Perusahaan/Instansi', formData.nama_perusahaan],
                     ['Kegiatan', formData.kegiatan],
                     ['Posisi', formData.posisi],
-                    ['Dosen Pembimbing Akademik / DPA', formData.dosen_pembimbing_dpa],
+                    ['Dosen Pembimbing Magang', formData.dosen_pembimbing_dpa],
                     ['Tanggal Mulai', formatIndonesianDate(formData.tgl_mulai)],
                     ['Tanggal Selesai', formatIndonesianDate(formData.tgl_selesai)],
                 ])}
@@ -612,7 +612,7 @@ const validateStep2 = () => {
         ['nama_perusahaan', 'Nama Perusahaan/Instansi'],
         ['kegiatan', 'Kegiatan'],
         ['posisi', 'Posisi'],
-        ['dosen_pembimbing_dpa', 'Dosen Pembimbing Akademik / DPA'],
+        ['dosen_pembimbing_dpa', 'Dosen Pembimbing Magang'],
         ['tgl_mulai', 'Tanggal Mulai'],
         ['tgl_selesai', 'Tanggal Selesai'],
     ];
@@ -763,7 +763,7 @@ const renderDetailContent = (detailApplication: SuratTugasApplication, viewProfi
             ['Nama Perusahaan/Instansi', valueOrEmpty(detailApplication.nama_perusahaan)],
             ['Kegiatan', valueOrEmpty(detailApplication.kegiatan)],
             ['Posisi', valueOrEmpty(detailApplication.posisi)],
-            ['Dosen Pembimbing Akademik / DPA', valueOrEmpty(detailApplication.dosen_pembimbing_dpa)],
+            ['Dosen Pembimbing Magang', valueOrEmpty(detailApplication.dosen_pembimbing_dpa)],
             ['Tanggal Mulai', formatIndonesianDate(detailApplication.tgl_mulai)],
             ['Tanggal Selesai', formatIndonesianDate(detailApplication.tgl_selesai)],
         ])}
