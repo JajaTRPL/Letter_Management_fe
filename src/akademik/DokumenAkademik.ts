@@ -7,12 +7,14 @@ import {
     isMagangLetter,
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
+    isSuratIzinPenelitianLetter,
 } from '../shared/letter-workflow';
 import { renderReviewScholarshipAkademik } from './ReviewScholarshipAkademik';
 import { renderReviewProsesLuarNegeriAkademik } from './ReviewProsesLuarNegeriAkademik';
 import { renderReviewSuratKeteranganAktifAkademik } from './ReviewSuratKeteranganAktifAkademik';
 import { renderReviewSuratPengantarMagangAkademik } from './ReviewSuratPengantarMagangAkademik';
 import { renderReviewSuratTugasAkademik } from './ReviewSuratTugasAkademik';
+import { renderReviewSuratIzinPenelitianAkademik } from './ReviewSuratIzinPenelitianAkademik';
 import {
     attachListControls,
     createListQueryState,
@@ -41,6 +43,7 @@ const openReview = (id: number, letterType: string | null | undefined): void => 
     if (isAktifLetter(letterType)) { void renderReviewSuratKeteranganAktifAkademik(id); return; }
     if (isProsesLuarNegeriLetter(letterType)) { void renderReviewProsesLuarNegeriAkademik(id); return; }
     if (isSuratTugasLetter(letterType)) { void renderReviewSuratTugasAkademik(id); return; }
+    if (isSuratIzinPenelitianLetter(letterType)) { void renderReviewSuratIzinPenelitianAkademik(id); return; }
     if (isLegacyBeasiswaFallback(letterType)) { void renderReviewScholarshipAkademik(id); }
 };
 

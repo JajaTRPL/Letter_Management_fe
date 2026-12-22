@@ -5,6 +5,7 @@ import { renderSuratPengantarMagangForm } from './SuratPengantarMagangForm';
 import { renderSuratKeteranganAktifForm } from './SuratKeteranganAktifForm';
 import { renderProsesLuarNegeriForm } from './ProsesLuarNegeriForm';
 import { renderSuratTugasForm } from './SuratTugasForm';
+import { renderSuratIzinPenelitianForm } from './SuratIzinPenelitianForm';
 import { showWarning, showInfo } from '../shared/toast';
 import { apiFetch } from '../shared/api-client';
 import { ADMINISTRASI_LETTER_CARDS, renderLetterCard } from '../shared/letter-presentation';
@@ -97,6 +98,8 @@ export const renderAdministrasiSurat = () => {
                     handleCardClick(() => renderProsesLuarNegeriForm());
                 } else if (card.id === 'card-surat-tugas') {
                     handleCardClick(() => renderSuratTugasForm());
+                } else if (card.id === 'card-surat-izin-penelitian') {
+                    handleCardClick(() => renderSuratIzinPenelitianForm());
                 } else {
                     handleCardClick();
                 }

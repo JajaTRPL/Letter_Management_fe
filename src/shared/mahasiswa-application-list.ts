@@ -49,6 +49,7 @@ const LETTER_TYPE_OPTIONS: readonly ListOption[] = [
     { value: LETTER_TYPES.SURAT_PENGANTAR_MAGANG, label: getLetterLabel(LETTER_TYPES.SURAT_PENGANTAR_MAGANG) },
     { value: LETTER_TYPES.PROSES_LUAR_NEGERI, label: getLetterLabel(LETTER_TYPES.PROSES_LUAR_NEGERI) },
     { value: LETTER_TYPES.SURAT_TUGAS, label: getLetterLabel(LETTER_TYPES.SURAT_TUGAS) },
+    { value: LETTER_TYPES.SURAT_IZIN_PENELITIAN, label: getLetterLabel(LETTER_TYPES.SURAT_IZIN_PENELITIAN) },
 ];
 
 // Student-facing status filter options. Values are the canonical status enum so

@@ -6,6 +6,7 @@ import {
     isMagangLetter,
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
+    isSuratIzinPenelitianLetter,
 } from '../shared/letter-workflow';
 import { apiFetch } from '../shared/api-client';
 import { renderReviewScholarship } from './ReviewScholarship';
@@ -13,6 +14,7 @@ import { renderReviewSuratPengantarMagang } from './ReviewSuratPengantarMagang';
 import { renderReviewSuratKeteranganAktif } from './ReviewSuratKeteranganAktif';
 import { renderReviewProsesLuarNegeri } from './ReviewProsesLuarNegeri';
 import { renderReviewSuratTugas } from './ReviewSuratTugas';
+import { renderReviewSuratIzinPenelitian } from './ReviewSuratIzinPenelitian';
 import {
     attachListControls,
     createListQueryState,
@@ -58,6 +60,7 @@ const resolveTendikReviewRenderer = (letterType: string): TendikReviewRenderer |
     if (isAktifLetter(letterType)) return renderReviewSuratKeteranganAktif;
     if (isProsesLuarNegeriLetter(letterType)) return renderReviewProsesLuarNegeri;
     if (isSuratTugasLetter(letterType)) return renderReviewSuratTugas;
+    if (isSuratIzinPenelitianLetter(letterType)) return renderReviewSuratIzinPenelitian;
     if (isLegacyBeasiswaFallback(letterType)) return renderReviewScholarship;
     return null;
 };

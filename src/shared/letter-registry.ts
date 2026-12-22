@@ -3,6 +3,7 @@ import {
     isLegacyBeasiswaFallback,
     isMagangLetter,
     isProsesLuarNegeriLetter,
+    isSuratIzinPenelitianLetter,
     isSuratTugasLetter,
     LETTER_TYPES,
 } from './letter-workflow';
@@ -65,6 +66,12 @@ export const LETTER_REGISTRY: readonly LetterRegistryEntry[] = [
         applicationsEndpoint: '/api/mahasiswa/surat-tugas/applications',
         mahasiswaEndpointPrefix: '/api/mahasiswa/surat-tugas',
         matches: isSuratTugasLetter,
+    },
+    {
+        key: LETTER_TYPES.SURAT_IZIN_PENELITIAN,
+        applicationsEndpoint: '/api/mahasiswa/surat-izin-penelitian/applications',
+        mahasiswaEndpointPrefix: '/api/mahasiswa/surat-izin-penelitian',
+        matches: isSuratIzinPenelitianLetter,
     },
 ];
 

@@ -49,12 +49,12 @@ describe('CP7B page-surface design-system helpers', () => {
 });
 
 describe('CP7B Administrasi Surat letter cards', () => {
-    it('exposes exactly five cards in order with distinct ids and accents', () => {
-        expect(ADMINISTRASI_LETTER_CARDS).toHaveLength(5);
+    it('exposes exactly six cards in order with distinct ids and accents', () => {
+        expect(ADMINISTRASI_LETTER_CARDS).toHaveLength(6);
         const ids = ADMINISTRASI_LETTER_CARDS.map((c) => c.cardId);
-        expect(new Set(ids).size).toBe(5);
+        expect(new Set(ids).size).toBe(6);
         const accents = ADMINISTRASI_LETTER_CARDS.map((c) => c.accent);
-        expect(new Set(accents).size).toBe(5);
+        expect(new Set(accents).size).toBe(6);
     });
 
     it('preserves the exact card/duration ids the page binds', () => {
@@ -65,6 +65,8 @@ describe('CP7B Administrasi Surat letter cards', () => {
         expect(byTitle('Surat Permohonan Beasiswa').cardId).toBe('card-beasiswa');
         expect(byTitle('Proses Luar Negeri').durationId).toBe('duration-luar_negeri');
         expect(byTitle('Surat Tugas').cardId).toBe('card-surat-tugas');
+        expect(byTitle('Surat Izin Penelitian').cardId).toBe('card-surat-izin-penelitian');
+        expect(byTitle('Surat Izin Penelitian').durationId).toBe('duration-surat-izin-penelitian');
     });
 
     it('keeps Surat Tugas visually distinct from Surat Pengantar Magang', () => {

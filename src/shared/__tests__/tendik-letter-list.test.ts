@@ -66,7 +66,7 @@ describe('tendik-letter-list adapter (CP6B)', () => {
         expect(tendikListFilterValue(item, 'unknown')).toBe('');
     });
 
-    it('derives status filter options from the items present, with all 5 type options', () => {
+    it('derives status filter options from the items present, with all 6 type options', () => {
         const items = toTendikListItems([
             row({ status: 'Submitted' }),
             row({ id: 2, status: 'Completed' }),
@@ -75,7 +75,7 @@ describe('tendik-letter-list adapter (CP6B)', () => {
         const filters = tendikListFilters(items, 'actionable');
         const typeFilter = filters.find((f) => f.key === 'type');
         const statusFilter = filters.find((f) => f.key === 'status');
-        expect(typeFilter?.options).toHaveLength(5);
+        expect(typeFilter?.options).toHaveLength(6);
         // Distinct statuses only (Submitted + Completed).
         expect(statusFilter?.options.map((o) => o.value).sort()).toEqual(['Completed', 'Submitted']);
     });

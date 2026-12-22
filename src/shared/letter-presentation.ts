@@ -87,6 +87,15 @@ export const ADMINISTRASI_LETTER_CARDS: readonly LetterCardPresentation[] = [
         iconBody: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><path d="M9 15l2 2 4-4"></path>',
         durationLabel: '2–5 Hari Kerja',
     },
+    {
+        cardId: 'card-surat-izin-penelitian',
+        durationId: 'duration-surat-izin-penelitian',
+        accent: 'slate',
+        title: 'Surat Izin Penelitian',
+        description: 'Surat permohonan izin penelitian dan pengambilan data untuk proyek akhir.',
+        iconBody: '<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>',
+        durationLabel: '2–5 Hari Kerja',
+    },
 ];
 
 /** Render one letter card — the repeated shell + accent surfaces, one source. */

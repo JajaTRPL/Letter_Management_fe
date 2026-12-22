@@ -57,14 +57,14 @@ describe('akademik-letter-list adapter (CP6C)', () => {
         expect(akademikListFilterValue(item, 'status')).toBe('Approved_Kaprodi');
     });
 
-    it('derives status options from data with 5 type options (Prodi vs Departemen stages coexist)', () => {
+    it('derives status options from data with 6 type options (Prodi vs Departemen stages coexist)', () => {
         const items = toAkademikListItems([
             row({ status: 'Approved_Tendik' }),   // Prodi-stage actionable
             row({ id: 2, status: 'Approved_Kaprodi' }), // Departemen-stage actionable
             row({ id: 3, status: 'Approved_Tendik' }),
         ]);
         const filters = akademikListFilters(items, 'actionable');
-        expect(filters.find((f) => f.key === 'type')?.options).toHaveLength(5);
+        expect(filters.find((f) => f.key === 'type')?.options).toHaveLength(6);
         expect(filters.find((f) => f.key === 'status')?.options.map((o) => o.value).sort())
             .toEqual(['Approved_Kaprodi', 'Approved_Tendik']);
     });
