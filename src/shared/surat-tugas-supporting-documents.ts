@@ -37,6 +37,6 @@ export const suratTugasSupportingDescriptors = (
 
     return [
         descriptor('proposal', 'Proposal Kegiatan Magang'),
-        descriptor('surat_pengantar_magang', 'Surat Pengantar Magang'),
+        descriptor('surat_pengantar_magang', 'Surat Penerimaan Magang'),
     ];
 };

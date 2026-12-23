@@ -47,7 +47,7 @@ export const SURAT_TUGAS_SUPPORTING_DOCUMENT_UPLOADS: readonly SupportingDocumen
     {
         key: 'surat_pengantar_magang',
         inputName: 'surat_pengantar_magang',
-        label: 'Surat Pengantar Magang',
+        label: 'Surat Penerimaan Magang',
         requiredOnSubmit: true,
         accept: 'application/pdf',
         maxSizeBytes: perDocumentMaxBytes(2),

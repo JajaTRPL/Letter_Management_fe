@@ -154,13 +154,13 @@ describe('Surat Tugas Mahasiswa form integration', () => {
         expect(document.getElementById('proposal_kegiatan_magang-status')?.textContent).toContain('proposal.pdf');
 
         selectFormFile('surat_pengantar_magang', createFormFile('notes.txt', 'text/plain'));
-        expect(m.warnings).toContain('Surat Pengantar Magang harus berupa file PDF.');
+        expect(m.warnings).toContain('Surat Penerimaan Magang harus berupa file PDF.');
 
         selectFormFile(
             'surat_pengantar_magang',
             createFormFile('too-large.pdf', 'application/pdf', 7.5 * 1024 * 1024 + 1),
         );
-        expect(m.warnings.some((w: string) => w.startsWith('Surat Pengantar Magang: Ukuran file') && w.includes('melebihi batas 7,5 MB'))).toBe(true);
+        expect(m.warnings.some((w: string) => w.startsWith('Surat Penerimaan Magang: Ukuran file') && w.includes('melebihi batas 7,5 MB'))).toBe(true);
     });
 
     it('reopens draft metadata as safe filenames only', async () => {

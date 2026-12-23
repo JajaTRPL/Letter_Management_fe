@@ -435,7 +435,7 @@ const renderStepContent = () => {
                 ])}
                 ${renderReviewSection('Dokumen Pendukung', [
                     ['Proposal Kegiatan Magang', supportingDocumentReviewValue('proposal')],
-                    ['Surat Pengantar Magang', supportingDocumentReviewValue('surat_pengantar_magang')],
+                    ['Surat Penerimaan Magang', supportingDocumentReviewValue('surat_pengantar_magang')],
                 ])}
             </div>
 

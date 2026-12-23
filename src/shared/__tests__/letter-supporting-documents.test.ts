@@ -23,7 +23,7 @@ describe('suratTugasSupportingDescriptors', () => {
     it('produces 2 descriptors in canonical order with protected endpoints', () => {
         const d = suratTugasSupportingDescriptors(full);
         expect(d.map((x) => x.key)).toEqual(['proposal', 'surat_pengantar_magang']);
-        expect(d.map((x) => x.label)).toEqual(['Proposal Kegiatan Magang', 'Surat Pengantar Magang']);
+        expect(d.map((x) => x.label)).toEqual(['Proposal Kegiatan Magang', 'Surat Penerimaan Magang']);
         expect(d[0].endpointUrl).toBe('/api/surat-tugas/7/supporting-documents/proposal/preview');
         expect(d[1].endpointUrl).toBe('/api/surat-tugas/7/supporting-documents/surat_pengantar_magang/preview');
         for (const x of d) expect(x.endpointUrl).not.toContain('/api/storage');
