@@ -21,8 +21,10 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock('../shared/api-client', () => ({
-    apiFetch: vi.fn(async (url: string, options: { method?: string; body?: unknown; isFormData?: boolean } = {}) => {
-        m.apiCalls.push({ url, method: options.method, body: options.body, isFormData: options.isFormData });
+    apiFetch: vi.fn(async (rawUrl: string, options: { method?: string; body?: unknown; isFormData?: boolean } = {}) => {
+        // Draft/submit carry ?jenis=individu|kelompok; match on the path.
+        const url = rawUrl.split('?')[0];
+        m.apiCalls.push({ url: rawUrl, method: options.method, body: options.body, isFormData: options.isFormData });
 
         if (url === '/api/mahasiswa/surat-izin-penelitian/draft' && !options.method) {
             return response(m.draftJson);
@@ -164,13 +166,13 @@ describe('Surat Izin Penelitian Mahasiswa form integration', () => {
 
         const call = findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-izin-penelitian/draft', 'POST');
         expect(call?.isFormData).toBe(true);
-        expect(formDataKeys(call?.body)).toEqual(Object.keys(FIELDS).sort());
+        expect(formDataKeys(call?.body)).toEqual([...Object.keys(FIELDS), 'anggota_kelompok', 'ethical_clearance', 'jenis_pengajuan'].sort());
         expect(document.body.innerHTML).toContain('Sistem Informasi Layanan Publik');
 
         clickFormElement('agreement-checkbox');
         clickFormElement('btn-next-step');
         await flushFormEvents();
-        expect(findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-izin-penelitian/submit', 'POST')).toBeDefined();
+        expect(findFormApiCall(m.apiCalls, '/api/mahasiswa/surat-izin-penelitian/submit?jenis=individu', 'POST')).toBeDefined();
     });
 
     it('reopens a revision draft with the saved values', async () => {

@@ -9,6 +9,13 @@ import {
 import type { LetterRetentionSummary } from './retention-state';
 import { getLetterStatusLabel, getLetterStatusTone, LETTER_WORKFLOW_STATUS } from './letter-workflow';
 import { cleanAddressPart } from './formatters';
+import {
+    isPenelitianKelompok,
+    KELOMPOK_OBJEK_LABEL,
+    penelitianGroupMembersOf,
+    penelitianLetterLabel,
+    renderPenelitianGroupTable,
+} from './penelitian-group';
 
 export type SuratIzinPenelitianReviewResponse = {
     application: SuratIzinPenelitianApplication;
@@ -18,6 +25,9 @@ export type SuratIzinPenelitianReviewResponse = {
 export type SuratIzinPenelitianApplication = {
     id: number;
     status?: string | null;
+    jenis_pengajuan?: string | null;
+    anggota_kelompok?: unknown;
+    ethical_clearance?: boolean | null;
     nama_penerima?: string | null;
     jabatan_penerima?: string | null;
     nama_instansi?: string | null;
@@ -116,13 +126,14 @@ export function buildSuratIzinPenelitianReviewerView(
     options: SuratIzinPenelitianViewOptions,
 ): ReviewerShellView {
     const profile = app.mahasiswa_profile;
+    const isKelompok = isPenelitianKelompok(app);
     const identity = getSuratIzinPenelitianReviewerIdentity(app);
     const canonicalProdi = app.user?.study_program?.name ?? profile?.program_studi ?? null;
     const canonicalFakultas = app.user?.study_program?.department?.faculty?.name ?? profile?.fakultas ?? null;
     const canonicalDepartemen = app.user?.study_program?.department?.name ?? null;
 
     return {
-        title: `Review ${SURAT_IZIN_PENELITIAN_TITLE}`,
+        title: `Review ${penelitianLetterLabel(app)}`,
         subtitle: options.subtitle,
         backButtonId: options.backButtonId,
         backButtonLabel: options.backButtonLabel,
@@ -153,14 +164,28 @@ export function buildSuratIzinPenelitianReviewerView(
             { label: 'Dosen Pembimbing', value: reviewerShellValueOrDash(app.dosen_pembimbing) },
             { label: 'Tanggal Mulai', value: formatReviewerShellDateOnly(app.tgl_mulai) },
             { label: 'Tanggal Selesai', value: formatReviewerShellDateOnly(app.tgl_selesai) },
+            ...(isKelompok ? [{ label: 'Ethical Clearance', value: app.ethical_clearance ? 'Ya' : 'Tidak' }] : []),
             { label: 'Nomor Surat', value: reviewerShellValueOrDash(app.nomor_surat) },
         ],
         detailTextBlocks: [
             { label: 'Alamat Jalan', value: reviewerShellValueOrDash(cleanAddressPart(app.alamat_jalan)) },
-            { label: 'Judul Proyek Akhir', value: reviewerShellValueOrDash(app.judul_proyek_akhir) },
-            { label: 'Objek Penelitian', value: reviewerShellValueOrDash(app.objek_penelitian) },
-            { label: 'Data yang Dibutuhkan', value: reviewerShellValueOrDash(app.data_dibutuhkan) },
+            ...(isKelompok ? [
+                { label: KELOMPOK_OBJEK_LABEL, value: reviewerShellValueOrDash(app.objek_penelitian) },
+            ] : [
+                { label: 'Judul Proyek Akhir', value: reviewerShellValueOrDash(app.judul_proyek_akhir) },
+                { label: 'Objek Penelitian', value: reviewerShellValueOrDash(app.objek_penelitian) },
+                { label: 'Data yang Dibutuhkan', value: reviewerShellValueOrDash(app.data_dibutuhkan) },
+            ]),
         ],
+        detailSections: isKelompok ? [`
+            <div class="rounded-xl border border-teal-100 bg-white p-4 space-y-3">
+                <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Anggota Kelompok</p>
+                ${renderPenelitianGroupTable(
+                    { nama: identity.studentName, nim: identity.nim, judul: app.judul_proyek_akhir ?? '' },
+                    penelitianGroupMembersOf(app),
+                )}
+            </div>
+        `] : undefined,
         submittedAt: app.submitted_at || app.created_at,
         notices: [
             app.revision_note
@@ -203,7 +228,7 @@ export function suratIzinPenelitianActionSummaryRows(
     return [
         { label: 'Mahasiswa', value: identity.studentName },
         { label: 'NIM', value: identity.nim },
-        { label: 'Jenis Surat', value: SURAT_IZIN_PENELITIAN_TITLE },
+        { label: 'Jenis Surat', value: penelitianLetterLabel(app) },
         { label: 'Tujuan', value: reviewerShellValueOrDash(app.nama_instansi) },
     ];
 }

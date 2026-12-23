@@ -71,6 +71,11 @@ describe('Administrasi Surat page (CP7B card cutover)', () => {
 
         (document.getElementById('card-surat-izin-penelitian') as HTMLElement).click();
         await flush();
+        // Asks Individu / Kelompok first, like Magang.
+        expect(m.forms).toEqual([]);
+        expect(document.getElementById('magang-jenis-title')?.textContent).toBe('Surat Izin Penelitian');
+        (document.querySelector('[data-magang-jenis="kelompok"]') as HTMLElement).click();
+        await flush();
         expect(m.forms).toEqual(['surat-izin-penelitian']);
     });
 

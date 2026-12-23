@@ -1,6 +1,7 @@
 import { cleanAddressPart, cleanJabatanPenerima } from './formatters';
+import type { PenelitianGroupDraft } from './penelitian-group';
 
-// Surat Izin Penelitian (proyek akhir/TA) — individual, no supporting
+// Surat Izin Penelitian (proyek akhir/TA) — individu or kelompok, no supporting
 // documents. The recipient address uses the same structured parts as Surat
 // Pengantar Magang so the letter template can lay them out the same way.
 
@@ -94,7 +95,10 @@ export function mapSuratIzinPenelitianDraftValues(source: SuratIzinPenelitianDra
     return values;
 }
 
-export function createSuratIzinPenelitianDraftPayload(values: SuratIzinPenelitianDraftValues): FormData {
+export function createSuratIzinPenelitianDraftPayload(
+    values: SuratIzinPenelitianDraftValues,
+    group?: PenelitianGroupDraft,
+): FormData {
     const body = new FormData();
     for (const key of FIELD_KEYS) {
         let value = values[key];
@@ -104,6 +108,14 @@ export function createSuratIzinPenelitianDraftPayload(values: SuratIzinPenelitia
             value = cleanJabatanPenerima(value);
         }
         body.append(key, value);
+    }
+    if (group) {
+        const isKelompok = group.jenis === 'kelompok';
+        body.append('jenis_pengajuan', group.jenis);
+        body.append('anggota_kelompok', JSON.stringify(
+            isKelompok ? group.anggota.map(({ nim, judul }) => ({ nim, judul })) : [],
+        ));
+        body.append('ethical_clearance', isKelompok && group.ethicalClearance ? '1' : '0');
     }
     return body;
 }

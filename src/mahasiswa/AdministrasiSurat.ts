@@ -6,6 +6,7 @@ import { renderSuratKeteranganAktifForm } from './SuratKeteranganAktifForm';
 import { renderProsesLuarNegeriForm } from './ProsesLuarNegeriForm';
 import { renderSuratTugasForm } from './SuratTugasForm';
 import { renderSuratIzinPenelitianForm } from './SuratIzinPenelitianForm';
+import { PENELITIAN_MAX_ANGGOTA_TAMBAHAN } from '../shared/penelitian-group';
 import { showWarning, showInfo } from '../shared/toast';
 import { apiFetch } from '../shared/api-client';
 import { ADMINISTRASI_LETTER_CARDS, renderLetterCard } from '../shared/letter-presentation';
@@ -99,7 +100,10 @@ export const renderAdministrasiSurat = () => {
                 } else if (card.id === 'card-surat-tugas') {
                     handleCardClick(() => renderSuratTugasForm());
                 } else if (card.id === 'card-surat-izin-penelitian') {
-                    handleCardClick(() => renderSuratIzinPenelitianForm());
+                    handleCardClick(async () => {
+                        const jenis = await chooseLetterJenis('Surat Izin Penelitian', PENELITIAN_MAX_ANGGOTA_TAMBAHAN, 'Setiap anggota memiliki judul penelitian sendiri.');
+                        if (jenis) renderSuratIzinPenelitianForm({ jenis });
+                    });
                 } else {
                     handleCardClick();
                 }
@@ -150,10 +154,18 @@ const fetchDurationEstimates = async () => {
 };
 
 /**
- * Surat Pengantar Magang: ask whether the letter is for one student or a
- * group before opening the form. Resolves null when the student cancels.
+ * Ask whether the letter is for one student or a group before opening the
+ * form. Resolves null when the student cancels.
  */
-export const chooseMagangJenis = (): Promise<MagangJenisPengajuan | null> => new Promise((resolve) => {
+export const chooseMagangJenis = (): Promise<MagangJenisPengajuan | null> => (
+    chooseLetterJenis('Surat Pengantar Magang', MAGANG_MAX_ANGGOTA_TAMBAHAN)
+);
+
+const chooseLetterJenis = (
+    title: string,
+    maxAnggota: number,
+    kelompokNote = '',
+): Promise<MagangJenisPengajuan | null> => new Promise((resolve) => {
     document.getElementById('magang-jenis-root')?.remove();
 
     const optionButton = (jenis: MagangJenisPengajuan, title: string, description: string) => `
@@ -168,11 +180,11 @@ export const chooseMagangJenis = (): Promise<MagangJenisPengajuan | null> => new
     root.innerHTML = `
         <div data-magang-jenis-overlay class="fixed inset-0 z-[230] bg-black/50"></div>
         <section role="dialog" aria-modal="true" aria-labelledby="magang-jenis-title" class="fixed left-1/2 top-1/2 z-[231] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 id="magang-jenis-title" class="text-lg font-bold text-gray-900">Surat Pengantar Magang</h2>
+            <h2 id="magang-jenis-title" class="text-lg font-bold text-gray-900">${title}</h2>
             <p class="mt-2 text-sm text-gray-600">Pilih jenis pengajuan.</p>
             <div class="mt-5 space-y-3">
                 ${optionButton('individu', 'Individu', 'Surat untuk Anda sendiri.')}
-                ${optionButton('kelompok', 'Kelompok', `Satu surat untuk Anda dan hingga ${MAGANG_MAX_ANGGOTA_TAMBAHAN} anggota lain. Anggota ditambahkan dengan NIM.`)}
+                ${optionButton('kelompok', 'Kelompok', `Satu surat untuk Anda dan hingga ${maxAnggota} anggota lain. Anggota ditambahkan dengan NIM. ${kelompokNote}`.trim())}
             </div>
             <div class="mt-6 flex justify-end">
                 <button id="magang-jenis-cancel" type="button" class="rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50">Batal</button>

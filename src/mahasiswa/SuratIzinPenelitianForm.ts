@@ -59,15 +59,29 @@ import {
     type SuratIzinPenelitianDraftValues,
 } from '../shared/surat-izin-penelitian-form';
 import { renderLetterApprovalTimeline } from '../shared/letter-approval-timeline';
+import { magangJenisOf, normalizeMagangNim, type MagangJenisPengajuan } from '../shared/magang-group';
+import {
+    isPenelitianKelompok,
+    penelitianGroupMembersOf,
+    KELOMPOK_OBJEK_LABEL,
+    penelitianLetterLabel,
+    PENELITIAN_LOOKUP_NIM_ENDPOINT,
+    PENELITIAN_MAX_ANGGOTA_TAMBAHAN,
+    renderPenelitianGroupTable,
+    type PenelitianGroupMember,
+} from '../shared/penelitian-group';
 
 // Surat Izin Penelitian dan Pengambilan Data untuk Proyek Akhir. Standalone,
-// individual letter with the same Tendik -> Kaprodi -> Kadep -> mahasiswa flow
+// individu or kelompok letter with the same Tendik -> Kaprodi -> Kadep -> mahasiswa flow
 // as Surat Tugas, but without supporting documents. The recipient address uses
 // the same structured parts as Surat Pengantar Magang.
 
 type SuratIzinPenelitianApplication = {
     id: number;
     status: string;
+    jenis_pengajuan?: string | null;
+    anggota_kelompok?: unknown;
+    ethical_clearance?: boolean | null;
     nama_penerima?: string | null;
     jabatan_penerima?: string | null;
     nama_instansi?: string | null;
@@ -124,6 +138,13 @@ let formData: SuratIzinPenelitianFormData = emptyFormData();
 let profileData: ProfileViewData = emptyProfileData();
 let hasAcceptedStatement = false;
 let isSubmitting = false;
+let jenisPengajuan: MagangJenisPengajuan = 'individu';
+let anggotaKelompok: PenelitianGroupMember[] = [];
+let ethicalClearance = false;
+let groupLookupResult: PenelitianGroupMember | null = null;
+let groupLookupError = '';
+let groupLookupBusy = false;
+let groupNimInput = '';
 
 let revokeGeneratedLetterPreview: (() => void) | null = null;
 const GENERATED_LETTER_PREVIEW_ROOT_ID = 'surat-izin-penelitian-mahasiswa-generated-letter-preview';
@@ -140,12 +161,18 @@ const renderGeneratedLetterPreviewCard = (): string => renderProtectedPdfViewer(
     loading: 'Memuat pratinjau surat...',
 });
 
-export const renderSuratIzinPenelitianForm = async () => {
+export type SuratIzinPenelitianFormOptions = {
+    /** Chosen in the Individu / Kelompok modal. Omitted when reopening a draft or revision. */
+    jenis?: MagangJenisPengajuan;
+};
+
+export const renderSuratIzinPenelitianForm = async (options: SuratIzinPenelitianFormOptions = {}) => {
     resetState();
+    jenisPengajuan = options.jenis ?? 'individu';
     renderLoading();
 
     try {
-        const draftData = await fetchDraftData();
+        const draftData = await fetchDraftData(options.jenis);
         profileData = mergeMahasiswaProfileDisplay({
             profile_summary: draftData.profile_summary,
             user: draftData.user,
@@ -156,10 +183,15 @@ export const renderSuratIzinPenelitianForm = async () => {
         if (draftData.application) {
             application = draftData.application;
             formData = mapApplicationData(draftData.application);
+            // A revision keeps the type it was filed with; a plain draft
+            // follows what the student just chose in the modal.
+            const isRevision = draftData.application.status === LETTER_WORKFLOW_STATUS.REVISION;
+            jenisPengajuan = isRevision || !options.jenis ? magangJenisOf(draftData.application) : options.jenis;
+            syncGroupState(draftData.application);
         }
 
         if (!application) {
-            const activeApplication = await fetchLatestActiveApplication();
+            const activeApplication = await fetchLatestActiveApplication(options.jenis);
             if (activeApplication) {
                 renderSuratIzinPenelitianDetail(activeApplication.id);
                 return;
@@ -218,6 +250,19 @@ const resetState = () => {
     profileData = emptyProfileData();
     hasAcceptedStatement = false;
     isSubmitting = false;
+    jenisPengajuan = 'individu';
+    anggotaKelompok = [];
+    ethicalClearance = false;
+    groupLookupResult = null;
+    groupLookupError = '';
+    groupLookupBusy = false;
+    groupNimInput = '';
+};
+
+const syncGroupState = (source: SuratIzinPenelitianApplication): void => {
+    const isKelompok = jenisPengajuan === 'kelompok';
+    anggotaKelompok = isKelompok ? penelitianGroupMembersOf(source) : [];
+    ethicalClearance = isKelompok && Boolean(source.ethical_clearance);
 };
 
 function emptyFormData(): SuratIzinPenelitianFormData {
@@ -241,22 +286,29 @@ function emptyProfileData(): ProfileViewData {
     };
 }
 
-const fetchDraftData = async () => {
-    const response = await apiFetch(SURAT_IZIN_PENELITIAN_MAHASISWA_ENDPOINTS.draft, { cache: 'no-store' });
+// Individu and Kelompok drafts/revisions are kept apart per jenis.
+const withJenisQuery = (endpoint: string, jenis?: MagangJenisPengajuan): string => (
+    jenis ? `${endpoint}?jenis=${jenis}` : endpoint
+);
+
+const fetchDraftData = async (jenis?: MagangJenisPengajuan) => {
+    const response = await apiFetch(withJenisQuery(SURAT_IZIN_PENELITIAN_MAHASISWA_ENDPOINTS.draft, jenis), { cache: 'no-store' });
     if (!response.ok) {
         throw new Error(await parseApiError(response));
     }
     return await response.json();
 };
 
-const fetchLatestActiveApplication = async (): Promise<SuratIzinPenelitianApplication | null> => {
+const fetchLatestActiveApplication = async (jenis?: MagangJenisPengajuan): Promise<SuratIzinPenelitianApplication | null> => {
     const response = await apiFetch(SURAT_IZIN_PENELITIAN_MAHASISWA_ENDPOINTS.applications, { cache: 'no-store' });
     if (!response.ok) {
         return null;
     }
     const payload = await response.json();
     const applications = (payload.applications || []) as SuratIzinPenelitianApplication[];
-    return applications.find((item) => activeReadonlyStatuses.includes(item.status)) || null;
+    return applications.find((item) => (
+        activeReadonlyStatuses.includes(item.status) && (!jenis || magangJenisOf(item) === jenis)
+    )) || null;
 };
 
 const mapApplicationData = (app: SuratIzinPenelitianApplication): SuratIzinPenelitianFormData => mapSuratIzinPenelitianDraftValues(app);
@@ -279,6 +331,11 @@ const renderForm = () => {
                         ${escapeHtml(statusLabel(application.status))}
                     </span>
                 ` : ''}
+            </div>
+
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">${escapeHtml(penelitianLetterLabel({ jenis_pengajuan: jenisPengajuan }))}</h1>
+                <p class="text-sm text-gray-500 mt-1">Jenis pengajuan: <span class="font-semibold text-gray-700">${jenisPengajuan === 'kelompok' ? 'Kelompok' : 'Individu'}</span></p>
             </div>
 
             ${isRevision ? renderRevisionBanner(application?.revision_note) : ''}
@@ -356,6 +413,8 @@ const renderStepContent = () => {
         `;
     }
 
+    const isKelompok = jenisPengajuan === 'kelompok';
+
     if (currentStep === 2) {
         return `
             <div class="space-y-8">
@@ -363,6 +422,8 @@ const renderStepContent = () => {
                     <h2 class="text-2xl font-bold text-gray-800">Detail Pengajuan</h2>
                     <p class="text-sm text-gray-500 mt-2">Data di bawah ini akan digunakan untuk pengajuan Surat Izin Penelitian.</p>
                 </div>
+
+                ${isKelompok ? `<div id="penelitian-group-section">${renderGroupSection()}</div>` : ''}
 
                 <div class="space-y-5">
                     ${renderTextInput('nama_penerima', 'Nama Penerima', 'Contoh: Dr. Budi Santoso, M.T.', formData.nama_penerima)}
@@ -382,12 +443,18 @@ const renderStepContent = () => {
 
                 <div class="border-t border-gray-200 pt-8 space-y-5">
                     <h3 class="text-xl font-bold text-gray-800">Informasi Penelitian</h3>
-                    ${renderTextarea('judul_proyek_akhir', 'Judul Proyek Akhir', 'Masukkan judul proyek akhir/tugas akhir', formData.judul_proyek_akhir)}
-                    ${renderTextarea('objek_penelitian', 'Objek Penelitian', 'Contoh: Sistem layanan administrasi kependudukan', formData.objek_penelitian)}
-                    ${renderTextarea('data_dibutuhkan', 'Data yang Dibutuhkan', 'Contoh: Data jumlah pengguna layanan dan alur proses pelayanan', formData.data_dibutuhkan)}
+                    ${isKelompok ? renderTextarea('objek_penelitian', KELOMPOK_OBJEK_LABEL, 'Contoh: di Rumah Sakit Akademik Universitas Gadjah Mada', formData.objek_penelitian, 'Lanjutan dari kalimat "untuk proyek akhir ..." di surat. Tulis lengkap dengan kata hubungnya, misalnya "di" atau "pada".') : `${renderTextarea('judul_proyek_akhir', 'Judul Proyek Akhir', 'Masukkan judul proyek akhir/tugas akhir', formData.judul_proyek_akhir)}
+                    ${renderTextarea('objek_penelitian', 'Objek Penelitian', 'Contoh: salah satu proyek Rejuvenasi Corporate Website milik Suitmedia Digital Agency', formData.objek_penelitian, 'Lanjutan dari kalimat "dengan memanfaatkan ..." di surat, jadi kata "dengan memanfaatkan" tidak perlu ditulis lagi.')}
+                    ${renderTextarea('data_dibutuhkan', 'Data yang Dibutuhkan', 'Contoh: stakeholder requirements, business process, system requirements, non functional requirements, existing system analysis, information architecture, data kebutuhan konten dan pengelolaan informasi', formData.data_dibutuhkan, 'Jika data lebih dari satu, pisahkan dengan tanda koma (,).')}`}
                     ${renderTextInput('dosen_pembimbing', 'Dosen Pembimbing', 'Masukkan nama lengkap Dosen Pembimbing Proyek Akhir', formData.dosen_pembimbing)}
                     ${renderDateInput('tgl_mulai', 'Tanggal Mulai', formData.tgl_mulai)}
                     ${renderDateInput('tgl_selesai', 'Tanggal Selesai', formData.tgl_selesai)}
+                    ${isKelompok ? `
+                        <label class="flex items-start gap-3 text-sm text-gray-700 cursor-pointer">
+                            <input id="ethical_clearance" type="checkbox" ${ethicalClearance ? 'checked' : ''} class="mt-1 w-4 h-4 rounded border-gray-300 text-primary-teal focus:ring-primary-teal">
+                            <span><span class="font-semibold">Ajukan juga Ethical Clearance</span><br>Centang hanya jika instansi tujuan memintanya, misalnya rumah sakit.</span>
+                        </label>
+                    ` : ''}
                 </div>
             </div>
         `;
@@ -422,13 +489,27 @@ const renderStepContent = () => {
                     ['Kode Pos', formData.kode_pos],
                 ])}
                 ${renderReviewSection('Informasi Penelitian', [
-                    ['Judul Proyek Akhir', formData.judul_proyek_akhir],
-                    ['Objek Penelitian', formData.objek_penelitian],
-                    ['Data yang Dibutuhkan', formData.data_dibutuhkan],
+                    ...(isKelompok ? [
+                        [KELOMPOK_OBJEK_LABEL, formData.objek_penelitian],
+                        ['Ethical Clearance', ethicalClearance ? 'Ya' : 'Tidak'],
+                    ] as [string, string][] : [
+                        ['Judul Proyek Akhir', formData.judul_proyek_akhir],
+                        ['Objek Penelitian', formData.objek_penelitian],
+                        ['Data yang Dibutuhkan', formData.data_dibutuhkan],
+                    ] as [string, string][]),
                     ['Dosen Pembimbing', formData.dosen_pembimbing],
                     ['Tanggal Mulai', formatIndonesianDate(formData.tgl_mulai)],
                     ['Tanggal Selesai', formatIndonesianDate(formData.tgl_selesai)],
                 ])}
+                ${isKelompok ? `
+                    <section class="bg-[#F0F8F7] rounded-2xl p-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-5">Anggota Kelompok</h3>
+                        ${renderPenelitianGroupTable(
+                            { nama: profileData.fullName, nim: profileData.nim, judul: formData.judul_proyek_akhir },
+                            anggotaKelompok,
+                        )}
+                    </section>
+                ` : ''}
             </div>
 
             <label class="flex items-start gap-3 text-sm text-gray-700 cursor-pointer">
@@ -437,6 +518,178 @@ const renderStepContent = () => {
             </label>
         </div>
     `;
+};
+
+const renderGroupSection = (): string => {
+    const canAddMore = anggotaKelompok.length < PENELITIAN_MAX_ANGGOTA_TAMBAHAN;
+    const disabled = groupLookupBusy || isSubmitting ? 'disabled' : '';
+    const judulInput = (id: string, attributes: string, nama: string, value: string) => `
+        <textarea id="${id}" ${attributes} aria-label="Judul penelitian ${escapeAttribute(nama)}" rows="3" maxlength="${maxLengthOf('judul_proyek_akhir', 300)}" placeholder="Masukkan judul penelitian" class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeHtml(value)}</textarea>`;
+    const rows = [
+        `<tr class="bg-white align-top">
+            <td class="px-4 py-3 text-gray-500">1</td>
+            <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(profileData.fullName || '-')}
+                <span class="ml-2 rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700">Pengaju</span></td>
+            <td class="px-4 py-3 text-gray-700">${escapeHtml(profileData.nim || '-')}</td>
+            <td class="px-4 py-3 text-gray-700">${escapeHtml(profileData.studyProgram || '-')}</td>
+            <td class="px-4 py-3">${judulInput('judul_proyek_akhir', 'name="judul_proyek_akhir"', profileData.fullName, formData.judul_proyek_akhir)}</td>
+            <td class="px-4 py-3 text-right text-xs text-gray-400">Terkunci</td>
+        </tr>`,
+        ...anggotaKelompok.map((member, index) => `
+            <tr class="bg-white align-top">
+                <td class="px-4 py-3 text-gray-500">${index + 2}</td>
+                <td class="px-4 py-3 font-semibold text-gray-800">${escapeHtml(member.nama)}</td>
+                <td class="px-4 py-3 text-gray-700">${escapeHtml(member.nim)}</td>
+                <td class="px-4 py-3 text-gray-700">${escapeHtml(member.prodi)}</td>
+                <td class="px-4 py-3">${judulInput(`penelitian-judul-${index}`, `data-member-judul="${escapeAttribute(member.nim)}"`, member.nama, member.judul)}</td>
+                <td class="px-4 py-3 text-right">
+                    <button type="button" data-remove-member="${escapeAttribute(member.nim)}" aria-label="Hapus ${escapeAttribute(member.nama)}" class="text-sm font-bold text-red-600 hover:underline" ${isSubmitting ? 'disabled' : ''}>Hapus</button>
+                </td>
+            </tr>
+        `),
+    ].join('');
+
+    return `
+        <div class="rounded-2xl border border-teal-100 bg-[#F0F8F7] p-6 space-y-5">
+            <div class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">Anggota Kelompok</h3>
+                    <p class="text-sm text-gray-600 mt-1">Anda otomatis menjadi anggota pertama. Tambahkan anggota lain dari program studi yang sama dengan mengetik NIM, lalu klik Cari. Isi judul penelitian setiap orang di tabel.</p>
+                </div>
+                <span class="text-xs font-bold text-teal-800 bg-white border border-teal-100 rounded-full px-3 py-1 w-fit">${anggotaKelompok.length} / ${PENELITIAN_MAX_ANGGOTA_TAMBAHAN} anggota tambahan</span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <table class="w-full min-w-[820px] text-sm text-left">
+                    <thead class="bg-gray-50 text-xs font-bold uppercase tracking-wider text-gray-500">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 w-12">No</th>
+                            <th scope="col" class="px-4 py-3">Nama</th>
+                            <th scope="col" class="px-4 py-3">NIM</th>
+                            <th scope="col" class="px-4 py-3">Program Studi</th>
+                            <th scope="col" class="px-4 py-3 w-[300px]">Judul Penelitian</th>
+                            <th scope="col" class="px-4 py-3"><span class="sr-only">Aksi</span></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">${rows}</tbody>
+                </table>
+            </div>
+
+            ${canAddMore ? `
+                <div class="space-y-3">
+                    <label for="penelitian-group-nim" class="block text-sm font-semibold text-gray-700">NIM anggota</label>
+                    <div class="flex flex-col gap-3 sm:flex-row">
+                        <input id="penelitian-group-nim" type="text" maxlength="50" autocomplete="off" value="${escapeAttribute(groupNimInput)}" placeholder="Contoh: 23/522858/SV/23796" class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50" ${disabled}>
+                        <button id="penelitian-group-lookup" type="button" class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-white border border-primary-teal text-primary-teal text-sm font-bold hover:bg-teal-50 disabled:opacity-60" ${disabled}>${groupLookupBusy ? 'Mencari...' : 'Cari'}</button>
+                    </div>
+                    ${groupLookupError ? `<p class="text-sm text-red-600" role="alert">${escapeHtml(groupLookupError)}</p>` : ''}
+                    ${groupLookupResult ? `
+                        <div class="flex flex-col gap-3 rounded-xl border border-teal-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                            <div class="text-sm">
+                                <p class="font-bold text-gray-800">${escapeHtml(groupLookupResult.nama)}</p>
+                                <p class="text-gray-600">${escapeHtml(groupLookupResult.nim)} · ${escapeHtml(groupLookupResult.prodi)}</p>
+                            </div>
+                            <button id="penelitian-group-add" type="button" class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-primary-teal text-white text-sm font-bold hover:bg-teal-800">Tambahkan</button>
+                        </div>
+                    ` : ''}
+                </div>
+            ` : `<p class="text-sm text-gray-600">Jumlah anggota sudah mencapai batas maksimal.</p>`}
+        </div>
+    `;
+};
+
+const rerenderGroupSection = () => {
+    const container = document.getElementById('penelitian-group-section');
+    if (!container) return;
+    container.innerHTML = renderGroupSection();
+    attachGroupSectionEvents();
+};
+
+const attachGroupSectionEvents = () => {
+    if (jenisPengajuan !== 'kelompok') return;
+    // Keep the applicant's judul when the member table is redrawn.
+    const ownJudul = document.getElementById('judul_proyek_akhir') as HTMLTextAreaElement | null;
+    ownJudul?.addEventListener('input', () => {
+        formData.judul_proyek_akhir = ownJudul.value;
+    });
+    const input = document.getElementById('penelitian-group-nim') as HTMLInputElement | null;
+    input?.addEventListener('input', () => {
+        groupNimInput = input.value;
+    });
+    input?.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            void lookupGroupMember();
+        }
+    });
+    document.getElementById('penelitian-group-lookup')?.addEventListener('click', () => {
+        void lookupGroupMember();
+    });
+    document.getElementById('penelitian-group-add')?.addEventListener('click', () => {
+        if (!groupLookupResult) return;
+        groupLookupError = groupMemberClientError(groupLookupResult.nim);
+        if (!groupLookupError) {
+            anggotaKelompok = [...anggotaKelompok, groupLookupResult];
+            groupNimInput = '';
+        }
+        groupLookupResult = null;
+        rerenderGroupSection();
+        document.getElementById(`penelitian-judul-${anggotaKelompok.length - 1}`)?.focus();
+    });
+    document.querySelectorAll<HTMLTextAreaElement>('[data-member-judul]').forEach((textarea) => {
+        textarea.addEventListener('input', () => {
+            anggotaKelompok = anggotaKelompok.map((member) => (
+                member.nim === textarea.dataset.memberJudul ? { ...member, judul: textarea.value } : member
+            ));
+        });
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-remove-member]').forEach((button) => {
+        button.addEventListener('click', () => {
+            anggotaKelompok = anggotaKelompok.filter((member) => member.nim !== button.dataset.removeMember);
+            groupLookupError = '';
+            rerenderGroupSection();
+        });
+    });
+};
+
+/** Browser-side checks only for quick feedback; the backend re-validates everything. */
+const groupMemberClientError = (nim: string): string => {
+    const normalized = normalizeMagangNim(nim);
+    if (!normalized) return 'NIM wajib diisi.';
+    if (normalized === normalizeMagangNim(profileData.nim || '')) {
+        return 'NIM tersebut adalah NIM Anda sendiri. Pengaju otomatis menjadi anggota pertama.';
+    }
+    if (anggotaKelompok.some((member) => normalizeMagangNim(member.nim) === normalized)) {
+        return `NIM ${normalized} sudah ada di daftar anggota.`;
+    }
+    return '';
+};
+
+const lookupGroupMember = async () => {
+    groupLookupResult = null;
+    groupLookupError = groupMemberClientError(groupNimInput);
+    if (groupLookupError) {
+        rerenderGroupSection();
+        return;
+    }
+
+    groupLookupBusy = true;
+    rerenderGroupSection();
+
+    try {
+        const response = await apiFetch(PENELITIAN_LOOKUP_NIM_ENDPOINT(normalizeMagangNim(groupNimInput)), { cache: 'no-store' });
+        if (!response.ok) {
+            throw new Error(await parseApiError(response));
+        }
+        const member = (await response.json())?.member;
+        groupLookupResult = penelitianGroupMembersOf({ jenis_pengajuan: 'kelompok', anggota_kelompok: [member] })[0] ?? null;
+        if (!groupLookupResult) groupLookupError = 'Data mahasiswa tidak ditemukan.';
+    } catch (error) {
+        groupLookupError = describeFetchFailure(error, 'Gagal mencari NIM. Silakan coba lagi.');
+    } finally {
+        groupLookupBusy = false;
+        rerenderGroupSection();
+    }
 };
 
 const renderReadonlyField = (label: string, value: string) => {
@@ -461,10 +714,11 @@ const renderTextInput = (name: keyof SuratIzinPenelitianFormData, label: string,
     controlHtml: `<input id="${name}" name="${name}" type="text" maxlength="${maxLengthOf(name, 255)}" value="${escapeAttribute(value)}" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">`,
 });
 
-const renderTextarea = (name: keyof SuratIzinPenelitianFormData, label: string, placeholder: string, value: string) => renderFormField({
+const renderTextarea = (name: keyof SuratIzinPenelitianFormData, label: string, placeholder: string, value: string, helperText?: string) => renderFormField({
     id: name,
     label,
     align: 'start',
+    helperText,
     controlHtml: `<textarea id="${name}" name="${name}" maxlength="${maxLengthOf(name, 2000)}" rows="4" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeHtml(value)}</textarea>`,
 });
 
@@ -555,6 +809,11 @@ const attachFormEvents = () => {
         renderForm();
     });
 
+    document.getElementById('ethical_clearance')?.addEventListener('change', (event) => {
+        ethicalClearance = (event.currentTarget as HTMLInputElement).checked;
+    });
+    attachGroupSectionEvents();
+
     wireFormatters();
 };
 
@@ -595,7 +854,7 @@ const wireFormatters = () => {
 };
 
 const collectStep2Values = () => {
-    for (const [key] of REQUIRED_STEP2_FIELDS) {
+    for (const [key] of requiredStep2Fields()) {
         formData[key] = readInputValue(key);
     }
 };
@@ -618,8 +877,16 @@ const REQUIRED_STEP2_FIELDS: readonly [keyof SuratIzinPenelitianFormData, string
     ['tgl_selesai', 'Tanggal Selesai'],
 ];
 
+// A group letter does not print Data yang Dibutuhkan.
+const requiredStep2Fields = () => (jenisPengajuan === 'kelompok'
+    ? REQUIRED_STEP2_FIELDS.filter(([key]) => key !== 'data_dibutuhkan')
+        .map(([key, label]): [keyof SuratIzinPenelitianFormData, string] => (
+            key === 'objek_penelitian' ? [key, KELOMPOK_OBJEK_LABEL] : key === 'judul_proyek_akhir' ? [key, 'Judul penelitian Anda'] : [key, label]
+        ))
+    : REQUIRED_STEP2_FIELDS);
+
 const validateStep2 = () => {
-    const missing = REQUIRED_STEP2_FIELDS.find(([key]) => !formData[key].trim());
+    const missing = requiredStep2Fields().find(([key]) => !formData[key].trim());
     if (missing) {
         showWarning(`${missing[1]} wajib diisi.`);
         return false;
@@ -630,6 +897,18 @@ const validateStep2 = () => {
         return false;
     }
 
+    if (jenisPengajuan === 'kelompok') {
+        if (anggotaKelompok.length === 0) {
+            showWarning('Surat kelompok wajib memiliki minimal 1 anggota selain Anda. Tambahkan anggota dengan NIM.');
+            return false;
+        }
+        const withoutJudul = anggotaKelompok.find((member) => !member.judul.trim());
+        if (withoutJudul) {
+            showWarning(`Judul penelitian ${withoutJudul.nama} wajib diisi.`);
+            return false;
+        }
+    }
+
     return true;
 };
 
@@ -637,7 +916,11 @@ const saveDraft = async () => {
     isSubmitting = true;
     renderForm();
 
-    const body = createSuratIzinPenelitianDraftPayload(formData);
+    const body = createSuratIzinPenelitianDraftPayload(formData, {
+        jenis: jenisPengajuan,
+        anggota: anggotaKelompok,
+        ethicalClearance,
+    });
 
     try {
         const response = await apiFetch(SURAT_IZIN_PENELITIAN_MAHASISWA_ENDPOINTS.draft, {
@@ -653,6 +936,7 @@ const saveDraft = async () => {
         const payload = await response.json();
         application = payload.application;
         formData = mapApplicationData(payload.application);
+        syncGroupState(payload.application);
         return true;
     } catch (error) {
         console.error(error);
@@ -671,7 +955,7 @@ const submitApplication = async () => {
     renderForm();
 
     try {
-        const response = await apiFetch(SURAT_IZIN_PENELITIAN_MAHASISWA_ENDPOINTS.submit, { method: 'POST' });
+        const response = await apiFetch(withJenisQuery(SURAT_IZIN_PENELITIAN_MAHASISWA_ENDPOINTS.submit, jenisPengajuan), { method: 'POST' });
 
         if (!response.ok) {
             throw new Error(await parseApiError(response));
@@ -690,8 +974,9 @@ const submitApplication = async () => {
 
 const renderDetailContent = (detailApplication: SuratIzinPenelitianApplication, viewProfile: ProfileViewData, origin: MahasiswaDetailOrigin) => {
     const status = detailApplication.status;
+    const isKelompok = isPenelitianKelompok(detailApplication);
     const informasiRows: [string, string][] = [
-        ['Jenis Surat', 'Surat Izin Penelitian'],
+        ['Jenis Surat', penelitianLetterLabel(detailApplication)],
         ['Tanggal pengajuan', formatDetailDateTime(detailApplication.submitted_at || detailApplication.created_at)],
         ['Status', statusLabel(status)],
     ];
@@ -705,7 +990,7 @@ const renderDetailContent = (detailApplication: SuratIzinPenelitianApplication, 
             backId: 'btn-detail-back',
             backLabel: backLabelForDetailOrigin(origin),
             title: 'Detail Pengajuan',
-            subtitle: 'Surat Izin Penelitian',
+            subtitle: penelitianLetterLabel(detailApplication),
             statusLabel: statusLabel(status),
             statusBadgeClass: statusBadgeClass(status),
         })}
@@ -739,13 +1024,30 @@ const renderDetailContent = (detailApplication: SuratIzinPenelitianApplication, 
         ])}
 
         ${renderDetailInfoCard('Informasi Penelitian', [
-            ['Judul Proyek Akhir', valueOrEmpty(detailApplication.judul_proyek_akhir)],
-            ['Objek Penelitian', valueOrEmpty(detailApplication.objek_penelitian)],
-            ['Data yang Dibutuhkan', valueOrEmpty(detailApplication.data_dibutuhkan)],
+            ...(isKelompok ? [
+                [KELOMPOK_OBJEK_LABEL, valueOrEmpty(detailApplication.objek_penelitian)],
+                ['Ethical Clearance', detailApplication.ethical_clearance ? 'Ya' : 'Tidak'],
+            ] as [string, string][] : [
+                ['Judul Proyek Akhir', valueOrEmpty(detailApplication.judul_proyek_akhir)],
+                ['Objek Penelitian', valueOrEmpty(detailApplication.objek_penelitian)],
+                ['Data yang Dibutuhkan', valueOrEmpty(detailApplication.data_dibutuhkan)],
+            ] as [string, string][]),
             ['Dosen Pembimbing', valueOrEmpty(detailApplication.dosen_pembimbing)],
             ['Tanggal Mulai', formatIndonesianDate(detailApplication.tgl_mulai)],
             ['Tanggal Selesai', formatIndonesianDate(detailApplication.tgl_selesai)],
         ])}
+
+        ${isKelompok ? `
+            <div class="bg-white rounded-[24px] border border-gray-100 shadow-sm overflow-hidden">
+                <div class="px-7 py-5 border-b border-gray-50">
+                    <h3 class="text-base font-bold text-gray-800">Anggota Kelompok</h3>
+                </div>
+                <div class="p-6 md:p-7">${renderPenelitianGroupTable(
+                    { nama: viewProfile.fullName, nim: viewProfile.nim, judul: valueOrEmpty(detailApplication.judul_proyek_akhir) },
+                    penelitianGroupMembersOf(detailApplication),
+                )}</div>
+            </div>
+        ` : ''}
 
         ${renderDocumentReviewSection(detailApplication)}
 
@@ -773,7 +1075,7 @@ const attachDetailEvents = (detailApplication: SuratIzinPenelitianApplication, o
             void startRevisionEntry({
                 letterType: LETTER_TYPES.SURAT_IZIN_PENELITIAN,
                 applicationId: detailApplication.id,
-                onContinue: () => { renderSuratIzinPenelitianForm(); },
+                onContinue: () => { renderSuratIzinPenelitianForm({ jenis: magangJenisOf(detailApplication) }); },
                 onCancelled: () => { void renderSuratIzinPenelitianDetail(detailApplication.id, { origin }); },
             });
         }
