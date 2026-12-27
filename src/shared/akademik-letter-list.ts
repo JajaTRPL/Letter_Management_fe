@@ -60,6 +60,7 @@ const LETTER_TYPE_OPTIONS: readonly ListOption[] = [
     { value: LETTER_TYPES.PROSES_LUAR_NEGERI, label: getAssignedTaskLabel(LETTER_TYPES.PROSES_LUAR_NEGERI) },
     { value: LETTER_TYPES.SURAT_TUGAS, label: getAssignedTaskLabel(LETTER_TYPES.SURAT_TUGAS) },
     { value: LETTER_TYPES.SURAT_IZIN_PENELITIAN, label: getAssignedTaskLabel(LETTER_TYPES.SURAT_IZIN_PENELITIAN) },
+    { value: LETTER_TYPES.SURAT_PENGANTAR_PRAKTIK_INDUSTRI, label: getAssignedTaskLabel(LETTER_TYPES.SURAT_PENGANTAR_PRAKTIK_INDUSTRI) },
 ];
 
 /** Status label for a given mode: queue wording for actionable, history map otherwise. */

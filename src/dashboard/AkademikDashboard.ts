@@ -23,6 +23,7 @@ import { renderReviewSuratKeteranganAktifAkademik } from '../akademik/ReviewSura
 import { renderReviewSuratPengantarMagangAkademik } from '../akademik/ReviewSuratPengantarMagangAkademik';
 import { renderReviewSuratTugasAkademik } from '../akademik/ReviewSuratTugasAkademik';
 import { renderReviewSuratIzinPenelitianAkademik } from '../akademik/ReviewSuratIzinPenelitianAkademik';
+import { renderReviewSuratPengantarPraktikIndustriAkademik } from '../akademik/ReviewSuratPengantarPraktikIndustriAkademik';
 import {
     getAkademikQueueLabel,
     getLetterStatusLabel,
@@ -33,6 +34,7 @@ import {
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
     isSuratIzinPenelitianLetter,
+    isPraktikIndustriLetter,
     type TendikTaskRow,
 } from '../shared/letter-workflow';
 
@@ -316,6 +318,7 @@ const resolveAkademikReviewRenderer = (letterType: string): AkademikReviewRender
     if (isMagangLetter(letterType)) return renderReviewSuratPengantarMagangAkademik;
     if (isSuratTugasLetter(letterType)) return renderReviewSuratTugasAkademik;
     if (isSuratIzinPenelitianLetter(letterType)) return renderReviewSuratIzinPenelitianAkademik;
+    if (isPraktikIndustriLetter(letterType)) return renderReviewSuratPengantarPraktikIndustriAkademik;
     if (isAktifLetter(letterType)) return renderReviewSuratKeteranganAktifAkademik;
     if (isProsesLuarNegeriLetter(letterType)) return renderReviewProsesLuarNegeriAkademik;
     if (isLegacyBeasiswaFallback(letterType)) return renderReviewScholarshipAkademik;

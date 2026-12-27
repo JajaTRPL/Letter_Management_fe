@@ -7,6 +7,7 @@ import {
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
     isSuratIzinPenelitianLetter,
+    isPraktikIndustriLetter,
     isLegacyBeasiswaFallback,
 } from '../shared/letter-workflow';
 import { renderScholarshipDetail } from './ScholarshipForm';
@@ -15,6 +16,7 @@ import { renderSuratKeteranganAktifDetail } from './SuratKeteranganAktifForm';
 import { renderProsesLuarNegeriDetail } from './ProsesLuarNegeriForm';
 import { renderSuratTugasDetail } from './SuratTugasForm';
 import { renderSuratIzinPenelitianDetail } from './SuratIzinPenelitianForm';
+import { renderSuratPengantarPraktikIndustriDetail } from './SuratPengantarPraktikIndustriForm';
 import {
     attachListControls,
     createListQueryState,
@@ -65,6 +67,8 @@ const openDetailForApplication = (id: string, type?: string): void => {
         renderSuratTugasDetail(id, { origin: 'riwayat' });
     } else if (isSuratIzinPenelitianLetter(type)) {
         renderSuratIzinPenelitianDetail(id, { origin: 'riwayat' });
+    } else if (isPraktikIndustriLetter(type)) {
+        renderSuratPengantarPraktikIndustriDetail(id, { origin: 'riwayat' });
     } else if (isLegacyBeasiswaFallback(type)) {
         renderScholarshipDetail(id, { origin: 'riwayat' });
     }

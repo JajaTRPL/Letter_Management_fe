@@ -8,6 +8,7 @@ import { renderSuratKeteranganAktifDetail } from '../mahasiswa/SuratKeteranganAk
 import { renderProsesLuarNegeriDetail } from '../mahasiswa/ProsesLuarNegeriForm';
 import { renderSuratTugasDetail } from '../mahasiswa/SuratTugasForm';
 import { renderSuratIzinPenelitianDetail } from '../mahasiswa/SuratIzinPenelitianForm';
+import { renderSuratPengantarPraktikIndustriDetail } from '../mahasiswa/SuratPengantarPraktikIndustriForm';
 import { getGreetingName } from '../utils/nameHelper';
 import {
     canCompleteSubmission,
@@ -20,6 +21,7 @@ import {
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
     isSuratIzinPenelitianLetter,
+    isPraktikIndustriLetter,
     LETTER_WORKFLOW_STATUS,
 } from '../shared/letter-workflow';
 import { showSuccess, showError } from '../shared/toast';
@@ -58,6 +60,8 @@ const openLetterDetailForType = (id: string, letterType?: string): void => {
         renderSuratTugasDetail(id, { origin: 'riwayat' });
     } else if (isSuratIzinPenelitianLetter(letterType)) {
         renderSuratIzinPenelitianDetail(id, { origin: 'riwayat' });
+    } else if (isPraktikIndustriLetter(letterType)) {
+        renderSuratPengantarPraktikIndustriDetail(id, { origin: 'riwayat' });
     } else if (isLegacyBeasiswaFallback(letterType)) {
         renderScholarshipDetail(id, { origin: 'riwayat' });
     }

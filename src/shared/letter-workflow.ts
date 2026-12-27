@@ -20,6 +20,7 @@ export const LETTER_TYPES = {
     PROSES_LUAR_NEGERI: 'proses-luar-negeri',
     SURAT_TUGAS: 'surat-tugas',
     SURAT_IZIN_PENELITIAN: 'surat-izin-penelitian',
+    SURAT_PENGANTAR_PRAKTIK_INDUSTRI: 'surat-pengantar-praktik-industri',
 } as const;
 
 export type LetterType = typeof LETTER_TYPES[keyof typeof LETTER_TYPES];
@@ -159,6 +160,7 @@ const ASSIGNED_TASK_LABELS: Record<string, string> = {
     [LETTER_TYPES.PROSES_LUAR_NEGERI]: 'Proses Luar Negeri',
     [LETTER_TYPES.SURAT_TUGAS]: 'Surat Tugas',
     [LETTER_TYPES.SURAT_IZIN_PENELITIAN]: 'Surat Izin Penelitian',
+    [LETTER_TYPES.SURAT_PENGANTAR_PRAKTIK_INDUSTRI]: 'Surat Pengantar Praktik Industri',
 };
 
 const normalizeKey = (value?: string | null): string => String(value ?? '').trim();
@@ -282,6 +284,11 @@ export const isSuratTugasLetter = (letterType?: string | null): boolean => {
 export const isSuratIzinPenelitianLetter = (letterType?: string | null): boolean => {
     const key = normalizeKey(letterType);
     return key === LETTER_TYPES.SURAT_IZIN_PENELITIAN;
+};
+
+export const isPraktikIndustriLetter = (letterType?: string | null): boolean => {
+    const key = normalizeKey(letterType);
+    return key === LETTER_TYPES.SURAT_PENGANTAR_PRAKTIK_INDUSTRI;
 };
 
 export const isStudentReviewStage = (status?: string | null): boolean => (

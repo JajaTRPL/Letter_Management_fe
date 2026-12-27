@@ -155,6 +155,13 @@ export const magangDraftResponse = (application: Record<string, unknown> | null 
     application,
 });
 
+export const praktikIndustriDraftApplication = (overrides: Record<string, unknown> = {}) => {
+    const { proposal_kegiatan_magang_path: _legacyPath, ...application } = magangDraftApplication();
+    return { ...application, ...overrides };
+};
+
+export const praktikIndustriDraftResponse = magangDraftResponse;
+
 // Profile block carrying the SSO identity fields SKA/PLN lock (tempat_lahir /
 // tanggal_lahir / jenis_kelamin) so the forms are fully operable in tests.
 const identityProfile = () => ({

@@ -21,6 +21,7 @@ import { renderReviewSuratKeteranganAktif } from '../tendik/ReviewSuratKeteranga
 import { renderReviewSuratPengantarMagang } from '../tendik/ReviewSuratPengantarMagang';
 import { renderReviewSuratTugas } from '../tendik/ReviewSuratTugas';
 import { renderReviewSuratIzinPenelitian } from '../tendik/ReviewSuratIzinPenelitian';
+import { renderReviewSuratPengantarPraktikIndustri } from '../tendik/ReviewSuratPengantarPraktikIndustri';
 import {
     attachDelegatedActivityDashboardCard,
     renderDelegatedActivityDashboardCard,
@@ -35,6 +36,7 @@ import {
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
     isSuratIzinPenelitianLetter,
+    isPraktikIndustriLetter,
     type TendikTaskRow,
 } from '../shared/letter-workflow';
 
@@ -84,6 +86,7 @@ const resolveTendikReviewRenderer = (letterType: string): TendikReviewRenderer |
     if (isProsesLuarNegeriLetter(letterType)) return renderReviewProsesLuarNegeri;
     if (isSuratTugasLetter(letterType)) return renderReviewSuratTugas;
     if (isSuratIzinPenelitianLetter(letterType)) return renderReviewSuratIzinPenelitian;
+    if (isPraktikIndustriLetter(letterType)) return renderReviewSuratPengantarPraktikIndustri;
     if (isLegacyBeasiswaFallback(letterType)) return renderReviewScholarship;
     return null;
 };

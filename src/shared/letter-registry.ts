@@ -2,6 +2,7 @@ import {
     isAktifLetter,
     isLegacyBeasiswaFallback,
     isMagangLetter,
+    isPraktikIndustriLetter,
     isProsesLuarNegeriLetter,
     isSuratIzinPenelitianLetter,
     isSuratTugasLetter,
@@ -72,6 +73,12 @@ export const LETTER_REGISTRY: readonly LetterRegistryEntry[] = [
         applicationsEndpoint: '/api/mahasiswa/surat-izin-penelitian/applications',
         mahasiswaEndpointPrefix: '/api/mahasiswa/surat-izin-penelitian',
         matches: isSuratIzinPenelitianLetter,
+    },
+    {
+        key: LETTER_TYPES.SURAT_PENGANTAR_PRAKTIK_INDUSTRI,
+        applicationsEndpoint: '/api/mahasiswa/surat-pengantar-praktik-industri/applications',
+        mahasiswaEndpointPrefix: '/api/mahasiswa/surat-pengantar-praktik-industri',
+        matches: isPraktikIndustriLetter,
     },
 ];
 

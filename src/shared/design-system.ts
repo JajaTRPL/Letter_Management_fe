@@ -148,7 +148,7 @@ export function underlineTabClass(active: boolean): string {
 // ── Accent surfaces ───────────────────────────────────────────────────────--
 // Generic decorative accent palette. A presentation map (e.g. letter-presentation)
 // assigns an AccentTone per item; this module never names the items themselves.
-export type AccentTone = 'teal' | 'blue' | 'amber' | 'emerald' | 'indigo' | 'slate';
+export type AccentTone = 'teal' | 'blue' | 'amber' | 'emerald' | 'indigo' | 'slate' | 'rose';
 
 interface AccentClasses {
     /** Icon container background + hover (group-hover) classes. */
@@ -166,6 +166,7 @@ const ACCENT: Record<AccentTone, AccentClasses> = {
     emerald: { iconSurface: 'bg-emerald-50 group-hover:bg-emerald-100', badge: 'text-emerald-600 bg-emerald-50', stroke: '#059669' },
     indigo: { iconSurface: 'bg-indigo-50 group-hover:bg-indigo-100', badge: 'text-indigo-600 bg-indigo-50', stroke: '#6366f1' },
     slate: { iconSurface: 'bg-slate-50 group-hover:bg-slate-100', badge: 'text-slate-600 bg-slate-50', stroke: '#64748b' },
+    rose: { iconSurface: 'bg-rose-50 group-hover:bg-rose-100', badge: 'text-rose-600 bg-rose-50', stroke: '#e11d48' },
 };
 
 export function accentIconSurfaceClass(tone: AccentTone, extra?: string): string {

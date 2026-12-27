@@ -7,20 +7,21 @@ import {
 } from '../letter-registry';
 
 describe('letter-registry', () => {
-    it('represents all 6 active administrative letters', () => {
+    it('represents all 7 active administrative letters', () => {
         const keys = LETTER_REGISTRY.map((e) => e.key).sort();
         expect(keys).toEqual([
             'proses-luar-negeri',
             'surat-izin-penelitian',
             'surat-keterangan-aktif',
             'surat-pengantar-magang',
+            'surat-pengantar-praktik-industri',
             'surat-permohonan-beasiswa',
             'surat-tugas',
         ]);
     });
 
     it('exposes one applications endpoint per letter', () => {
-        expect(MAHASISWA_LETTER_ENDPOINTS).toHaveLength(6);
+        expect(MAHASISWA_LETTER_ENDPOINTS).toHaveLength(7);
         const byType = Object.fromEntries(MAHASISWA_LETTER_ENDPOINTS.map((e) => [e.type, e.url]));
         expect(byType['surat-permohonan-beasiswa']).toBe('/api/mahasiswa/scholarship/applications');
         expect(byType['surat-pengantar-magang']).toBe('/api/mahasiswa/surat-pengantar-magang/applications');
@@ -28,6 +29,7 @@ describe('letter-registry', () => {
         expect(byType['proses-luar-negeri']).toBe('/api/mahasiswa/proses-luar-negeri/applications');
         expect(byType['surat-tugas']).toBe('/api/mahasiswa/surat-tugas/applications');
         expect(byType['surat-izin-penelitian']).toBe('/api/mahasiswa/surat-izin-penelitian/applications');
+        expect(byType['surat-pengantar-praktik-industri']).toBe('/api/mahasiswa/surat-pengantar-praktik-industri/applications');
     });
 
     it('resolves the Mahasiswa endpoint prefix for each canonical key', () => {

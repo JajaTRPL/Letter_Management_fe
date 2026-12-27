@@ -11,6 +11,7 @@ vi.mock('../dashboard/DashboardLayout', () => ({
 vi.mock('../dashboard/MahasiswaDashboard', () => ({ renderMahasiswaDashboard: vi.fn() }));
 vi.mock('../mahasiswa/ScholarshipForm', () => ({ renderScholarshipForm: vi.fn(() => m.forms.push('beasiswa')) }));
 vi.mock('../mahasiswa/SuratPengantarMagangForm', () => ({ renderSuratPengantarMagangForm: vi.fn(() => m.forms.push('magang')) }));
+vi.mock('../mahasiswa/SuratPengantarPraktikIndustriForm', () => ({ renderSuratPengantarPraktikIndustriForm: vi.fn(() => m.forms.push('praktik-industri')) }));
 vi.mock('../mahasiswa/SuratKeteranganAktifForm', () => ({ renderSuratKeteranganAktifForm: vi.fn(() => m.forms.push('aktif')) }));
 vi.mock('../mahasiswa/ProsesLuarNegeriForm', () => ({ renderProsesLuarNegeriForm: vi.fn(() => m.forms.push('pln')) }));
 vi.mock('../mahasiswa/SuratTugasForm', () => ({ renderSuratTugasForm: vi.fn(() => m.forms.push('surat-tugas')) }));
@@ -34,17 +35,17 @@ beforeEach(() => {
 });
 
 describe('Administrasi Surat page (CP7B card cutover)', () => {
-    it('renders all six letter cards with their bound ids and duration badges', async () => {
+    it('renders all seven letter cards with their bound ids and duration badges', async () => {
         renderAdministrasiSurat();
         await flush();
 
-        for (const id of ['card-aktif', 'card-magang', 'card-beasiswa', 'card-luar-negeri', 'card-surat-tugas', 'card-surat-izin-penelitian']) {
+        for (const id of ['card-aktif', 'card-magang', 'card-praktik-industri', 'card-beasiswa', 'card-luar-negeri', 'card-surat-tugas', 'card-surat-izin-penelitian']) {
             expect(document.getElementById(id)).not.toBeNull();
         }
-        for (const id of ['duration-aktif', 'duration-magang', 'duration-beasiswa', 'duration-luar_negeri', 'duration-surat-tugas', 'duration-surat-izin-penelitian']) {
+        for (const id of ['duration-aktif', 'duration-magang', 'duration-surat-pengantar-praktik-industri', 'duration-beasiswa', 'duration-luar_negeri', 'duration-surat-tugas', 'duration-surat-izin-penelitian']) {
             expect(document.getElementById(id)).not.toBeNull();
         }
-        expect(document.querySelectorAll('.doc-card').length).toBe(6);
+        expect(document.querySelectorAll('.doc-card').length).toBe(7);
     });
 
     it('keeps each card clickable and dispatching to its own form (Surat Tugas ≠ Magang)', async () => {
@@ -77,6 +78,20 @@ describe('Administrasi Surat page (CP7B card cutover)', () => {
         (document.querySelector('[data-magang-jenis="kelompok"]') as HTMLElement).click();
         await flush();
         expect(m.forms).toEqual(['surat-izin-penelitian']);
+    });
+
+    it('dispatches the Surat Pengantar Praktik Industri card to its own form', async () => {
+        renderAdministrasiSurat();
+        await flush();
+
+        (document.getElementById('card-praktik-industri') as HTMLElement).click();
+        await flush();
+        // Asks Individu / Kelompok first, like Magang.
+        expect(m.forms).toEqual([]);
+        expect(document.getElementById('magang-jenis-title')?.textContent).toBe('Surat Pengantar Praktik Industri');
+        (document.querySelector('[data-magang-jenis="kelompok"]') as HTMLElement).click();
+        await flush();
+        expect(m.forms).toEqual(['praktik-industri']);
     });
 
     it('renders distinct accent strokes and no unsafe markup', async () => {

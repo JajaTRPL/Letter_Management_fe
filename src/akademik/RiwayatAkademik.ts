@@ -8,6 +8,7 @@ import {
     isProsesLuarNegeriLetter,
     isSuratTugasLetter,
     isSuratIzinPenelitianLetter,
+    isPraktikIndustriLetter,
 } from '../shared/letter-workflow';
 import { renderReviewScholarshipAkademik } from './ReviewScholarshipAkademik';
 import { renderReviewProsesLuarNegeriAkademik } from './ReviewProsesLuarNegeriAkademik';
@@ -15,6 +16,7 @@ import { renderReviewSuratKeteranganAktifAkademik } from './ReviewSuratKeteranga
 import { renderReviewSuratPengantarMagangAkademik } from './ReviewSuratPengantarMagangAkademik';
 import { renderReviewSuratTugasAkademik } from './ReviewSuratTugasAkademik';
 import { renderReviewSuratIzinPenelitianAkademik } from './ReviewSuratIzinPenelitianAkademik';
+import { renderReviewSuratPengantarPraktikIndustriAkademik } from './ReviewSuratPengantarPraktikIndustriAkademik';
 import {
     attachListControls,
     createListQueryState,
@@ -41,6 +43,7 @@ const resolveAkademikReviewRenderer = (letterType: string): AkademikReviewRender
     if (isMagangLetter(letterType)) return renderReviewSuratPengantarMagangAkademik;
     if (isSuratTugasLetter(letterType)) return renderReviewSuratTugasAkademik;
     if (isSuratIzinPenelitianLetter(letterType)) return renderReviewSuratIzinPenelitianAkademik;
+    if (isPraktikIndustriLetter(letterType)) return renderReviewSuratPengantarPraktikIndustriAkademik;
     if (isAktifLetter(letterType)) return renderReviewSuratKeteranganAktifAkademik;
     if (isProsesLuarNegeriLetter(letterType)) return renderReviewProsesLuarNegeriAkademik;
     if (isLegacyBeasiswaFallback(letterType)) return renderReviewScholarshipAkademik;

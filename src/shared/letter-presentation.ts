@@ -38,7 +38,7 @@ const CLOCK_ICON =
     '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
 
 /**
- * The five Administrasi Surat cards, in their existing display order. Order,
+ * The Administrasi Surat cards, in their existing display order. Order,
  * ids, labels, accents and icons are byte-preserved from the legacy markup.
  */
 export const ADMINISTRASI_LETTER_CARDS: readonly LetterCardPresentation[] = [
@@ -58,6 +58,15 @@ export const ADMINISTRASI_LETTER_CARDS: readonly LetterCardPresentation[] = [
         title: 'Surat Pengantar Magang',
         description: 'Surat pengantar untuk keperluan kerja praktik atau magang.',
         iconBody: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>',
+        durationLabel: '2–5 Hari Kerja',
+    },
+    {
+        cardId: 'card-praktik-industri',
+        durationId: 'duration-surat-pengantar-praktik-industri',
+        accent: 'rose',
+        title: 'Surat Pengantar Praktik Industri',
+        description: 'Surat pengantar permohonan praktik industri di perusahaan atau instansi.',
+        iconBody: '<path d="M2 20h20"></path><path d="M4 20V9l6 4V9l6 4V4h4v16"></path>',
         durationLabel: '2–5 Hari Kerja',
     },
     {

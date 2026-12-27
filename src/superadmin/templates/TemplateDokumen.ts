@@ -24,6 +24,7 @@ interface StaticTemplate {
 const CATEGORY_COLORS: Record<string, { bg: string; text: string }> = {
     'Surat Beasiswa':      { bg: 'bg-emerald-50', text: 'text-emerald-700' },
     'Surat Magang':        { bg: 'bg-blue-50',    text: 'text-blue-700' },
+    'Surat Praktik Industri': { bg: 'bg-rose-50', text: 'text-rose-700' },
     'Surat Keaktifan':     { bg: 'bg-amber-50',   text: 'text-amber-700' },
     'Surat Luar Negeri':   { bg: 'bg-cyan-50',    text: 'text-cyan-700' },
     'Peminjaman Ruangan':  { bg: 'bg-purple-50',  text: 'text-purple-700' },

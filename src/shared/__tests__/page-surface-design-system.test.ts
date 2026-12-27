@@ -49,12 +49,12 @@ describe('CP7B page-surface design-system helpers', () => {
 });
 
 describe('CP7B Administrasi Surat letter cards', () => {
-    it('exposes exactly six cards in order with distinct ids and accents', () => {
-        expect(ADMINISTRASI_LETTER_CARDS).toHaveLength(6);
+    it('exposes exactly seven cards in order with distinct ids and accents', () => {
+        expect(ADMINISTRASI_LETTER_CARDS).toHaveLength(7);
         const ids = ADMINISTRASI_LETTER_CARDS.map((c) => c.cardId);
-        expect(new Set(ids).size).toBe(6);
+        expect(new Set(ids).size).toBe(7);
         const accents = ADMINISTRASI_LETTER_CARDS.map((c) => c.accent);
-        expect(new Set(accents).size).toBe(6);
+        expect(new Set(accents).size).toBe(7);
     });
 
     it('preserves the exact card/duration ids the page binds', () => {

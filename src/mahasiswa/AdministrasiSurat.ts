@@ -2,6 +2,7 @@ import { renderDashboardLayout } from '../dashboard/DashboardLayout';
 import { renderMahasiswaDashboard } from '../dashboard/MahasiswaDashboard';
 import { renderScholarshipForm } from './ScholarshipForm';
 import { renderSuratPengantarMagangForm } from './SuratPengantarMagangForm';
+import { renderSuratPengantarPraktikIndustriForm } from './SuratPengantarPraktikIndustriForm';
 import { renderSuratKeteranganAktifForm } from './SuratKeteranganAktifForm';
 import { renderProsesLuarNegeriForm } from './ProsesLuarNegeriForm';
 import { renderSuratTugasForm } from './SuratTugasForm';
@@ -92,6 +93,11 @@ export const renderAdministrasiSurat = () => {
                     handleCardClick(async () => {
                         const jenis = await chooseMagangJenis();
                         if (jenis) renderSuratPengantarMagangForm({ jenis });
+                    });
+                } else if (card.id === 'card-praktik-industri') {
+                    handleCardClick(async () => {
+                        const jenis = await chooseLetterJenis('Surat Pengantar Praktik Industri', MAGANG_MAX_ANGGOTA_TAMBAHAN);
+                        if (jenis) renderSuratPengantarPraktikIndustriForm({ jenis });
                     });
                 } else if (card.id === 'card-aktif') {
                     handleCardClick(() => renderSuratKeteranganAktifForm());
