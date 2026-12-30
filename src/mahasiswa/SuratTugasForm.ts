@@ -459,7 +459,7 @@ const renderReadonlyField = (label: string, value: string) => {
 
 // Mirrors the backend `max:` rules so the browser stops input at the limit
 // instead of the server rejecting it on submit.
-const FIELD_MAX_LENGTH: Partial<Record<keyof SuratTugasFormData, number>> = { kegiatan: 500 };
+const FIELD_MAX_LENGTH: Partial<Record<keyof SuratTugasFormData, number>> = { kegiatan: 1000 };
 const maxLengthOf = (name: string, fallback: number): number =>
     FIELD_MAX_LENGTH[name as keyof SuratTugasFormData] ?? fallback;
 
