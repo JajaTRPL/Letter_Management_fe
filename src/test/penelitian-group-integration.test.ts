@@ -154,7 +154,7 @@ describe('Surat Izin Penelitian kelompok', () => {
         const view = buildSuratIzinPenelitianReviewerView(m.saved as never, options);
         expect(view.title).toBe('Review Surat Izin Penelitian (Kelompok)');
         expect(view.detailSections?.[0]).toContain('Judul Anggota');
-        expect(view.detailTextBlocks?.map((block) => block.label)).toEqual(['Alamat Jalan', 'Tempat/Objek Penelitian']);
+        expect(view.detailTextBlocks?.map((block) => block.label)).toEqual(['Jalan', 'Tempat/Objek Penelitian']);
 
         const individual = buildSuratIzinPenelitianReviewerView({ ...m.saved, jenis_pengajuan: 'individu' } as never, options);
         expect(individual.title).toBe('Review Surat Izin Penelitian');

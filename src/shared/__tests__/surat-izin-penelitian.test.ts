@@ -115,7 +115,7 @@ describe('surat-izin-penelitian-reviewer', () => {
         const labels = view.detailRows.map((r) => r.label);
         expect(labels).toEqual(expect.arrayContaining(['Nama Penerima', 'Nama Instansi', 'Kode Pos', 'Dosen Pembimbing', 'Nomor Surat']));
         const blocks = Object.fromEntries((view.detailTextBlocks || []).map((b) => [b.label, b.value]));
-        expect(blocks['Alamat Jalan']).toBe('Jl. Magelang KM 10');
+        expect(blocks['Jalan']).toBe('Jl. Magelang KM 10');
         expect(blocks['Judul Proyek Akhir']).toBe('Sistem Informasi Layanan Publik');
         expect(view.supportingGalleryRootId).toBeUndefined();
         expect(view.supportingDocuments).toBeUndefined();

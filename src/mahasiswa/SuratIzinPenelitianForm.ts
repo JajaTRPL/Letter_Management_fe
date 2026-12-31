@@ -433,7 +433,7 @@ const renderStepContent = () => {
 
                 <div class="border-t border-gray-200 pt-8 space-y-5">
                     <h3 class="text-xl font-bold text-gray-800">Alamat Instansi</h3>
-                    ${renderTextarea('alamat_jalan', 'Alamat Jalan', 'Contoh: Jl. Grafika No. 2', formData.alamat_jalan)}
+                    ${renderTextarea('alamat_jalan', 'Jalan', 'Contoh: Jl. Grafika No. 2', formData.alamat_jalan, 'Cukup nama jalan dan nomor.')}
                     ${renderTextInput('alamat_kelurahan', 'Kelurahan/Desa', 'Contoh: Sinduadi', formData.alamat_kelurahan)}
                     ${renderTextInput('alamat_kecamatan', 'Kecamatan', 'Contoh: Mlati', formData.alamat_kecamatan)}
                     ${renderTextInput('alamat_kota_kabupaten', 'Kota/Kabupaten', 'Contoh: Sleman', formData.alamat_kota_kabupaten)}
@@ -481,7 +481,7 @@ const renderStepContent = () => {
                     ['Nama Instansi', formData.nama_instansi],
                 ])}
                 ${renderReviewSection('Alamat Instansi', [
-                    ['Alamat Jalan', formData.alamat_jalan],
+                    ['Jalan', formData.alamat_jalan],
                     ['Kelurahan/Desa', formData.alamat_kelurahan],
                     ['Kecamatan', formData.alamat_kecamatan],
                     ['Kota/Kabupaten', formData.alamat_kota_kabupaten],
@@ -863,7 +863,7 @@ const REQUIRED_STEP2_FIELDS: readonly [keyof SuratIzinPenelitianFormData, string
     ['nama_penerima', 'Nama Penerima'],
     ['jabatan_penerima', 'Jabatan Penerima'],
     ['nama_instansi', 'Nama Instansi'],
-    ['alamat_jalan', 'Alamat Jalan'],
+    ['alamat_jalan', 'Jalan'],
     ['alamat_kelurahan', 'Kelurahan/Desa'],
     ['alamat_kecamatan', 'Kecamatan'],
     ['alamat_kota_kabupaten', 'Kota/Kabupaten'],
@@ -1015,7 +1015,7 @@ const renderDetailContent = (detailApplication: SuratIzinPenelitianApplication, 
             ['Nama Penerima', valueOrEmpty(detailApplication.nama_penerima)],
             ['Jabatan Penerima', valueOrEmpty(detailApplication.jabatan_penerima)],
             ['Nama Instansi', valueOrEmpty(detailApplication.nama_instansi)],
-            ['Alamat Jalan', cleanAddressPart(detailApplication.alamat_jalan)],
+            ['Jalan', cleanAddressPart(detailApplication.alamat_jalan)],
             ['Kelurahan/Desa', cleanAddressPart(detailApplication.alamat_kelurahan)],
             ['Kecamatan', cleanAddressPart(detailApplication.alamat_kecamatan)],
             ['Kota/Kabupaten', cleanAddressPart(detailApplication.alamat_kota_kabupaten)],

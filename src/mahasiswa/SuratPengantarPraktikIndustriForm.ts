@@ -478,7 +478,7 @@ const renderStepContent = () => {
 
                 <div class="border-t border-gray-200 pt-8 space-y-5">
                     <h3 class="text-xl font-bold text-gray-800">Alamat Perusahaan</h3>
-                    ${renderTextarea('alamat_jalan', 'Alamat Jalan', 'Contoh: Jl. Grafika No. 2', formData.alamat_jalan)}
+                    ${renderTextarea('alamat_jalan', 'Jalan', 'Contoh: Jl. Grafika No. 2', formData.alamat_jalan, 'Cukup nama jalan dan nomor.')}
                     ${renderTextInput('alamat_kelurahan', 'Kelurahan/Desa', 'Contoh: Sinduadi', formData.alamat_kelurahan)}
                     ${renderTextInput('alamat_kecamatan', 'Kecamatan', 'Contoh: Mlati', formData.alamat_kecamatan)}
                     ${renderTextInput('alamat_kota_kabupaten', 'Kota/Kabupaten', 'Contoh: Sleman', formData.alamat_kota_kabupaten)}
@@ -529,7 +529,7 @@ const renderStepContent = () => {
                     ['Nama Perusahaan/Instansi', formData.nama_perusahaan],
                 ])}
                 ${renderReviewSection('Alamat Perusahaan', [
-                    ['Alamat Jalan', formData.alamat_jalan],
+                    ['Jalan', formData.alamat_jalan],
                     ['Kelurahan/Desa', formData.alamat_kelurahan],
                     ['Kecamatan', formData.alamat_kecamatan],
                     ['Kota/Kabupaten', formData.alamat_kota_kabupaten],
@@ -758,10 +758,11 @@ const renderTextInput = (name: keyof PraktikIndustriFormData, label: string, pla
     controlHtml: `<input id="${name}" name="${name}" type="text" maxlength="${maxLengthOf(name, 255)}" value="${escapeAttribute(value)}" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">`,
 });
 
-const renderTextarea = (name: keyof PraktikIndustriFormData, label: string, placeholder: string, value: string) => renderFormField({
+const renderTextarea = (name: keyof PraktikIndustriFormData, label: string, placeholder: string, value: string, helperText?: string) => renderFormField({
     id: name,
     label,
     align: 'start',
+    helperText,
     controlHtml: `<textarea id="${name}" name="${name}" maxlength="${maxLengthOf(name, 2000)}" rows="4" placeholder="${escapeAttribute(placeholder)}" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg text-sm outline-none resize-none focus:border-primary-teal focus:ring-2 focus:ring-teal-50">${escapeHtml(value)}</textarea>`,
 });
 
@@ -940,7 +941,7 @@ const validateStep2 = () => {
     const requiredFields: [keyof PraktikIndustriFormData, string][] = [
         ['jabatan_penerima', 'Jabatan Penerima / Tujuan Surat'],
         ['nama_perusahaan', 'Nama Perusahaan/Instansi'],
-        ['alamat_jalan', 'Alamat Jalan'],
+        ['alamat_jalan', 'Jalan'],
         ['alamat_kelurahan', 'Kelurahan/Desa'],
         ['alamat_kecamatan', 'Kecamatan'],
         ['alamat_kota_kabupaten', 'Kota/Kabupaten'],
@@ -1123,7 +1124,7 @@ const renderDetailContent = (detailApplication: PraktikIndustriApplication, view
         ])}
 
         ${renderDetailInfoCard('Alamat Perusahaan', [
-            ['Alamat Jalan', cleanAddressPart(detailApplication.alamat_jalan)],
+            ['Jalan', cleanAddressPart(detailApplication.alamat_jalan)],
             ['Kelurahan/Desa', cleanAddressPart(detailApplication.alamat_kelurahan)],
             ['Kecamatan', cleanAddressPart(detailApplication.alamat_kecamatan)],
             ['Kota/Kabupaten', cleanAddressPart(detailApplication.alamat_kota_kabupaten)],

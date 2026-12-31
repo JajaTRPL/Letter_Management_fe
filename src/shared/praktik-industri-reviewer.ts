@@ -326,7 +326,7 @@ function renderStructuredAddress(app: PraktikIndustriApplication): string {
         <div class="rounded-xl border border-gray-200 bg-white p-4 space-y-3">
             <p class="text-[10px] font-medium text-gray-400 uppercase tracking-wider">Alamat Perusahaan</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                ${renderDetailInfoBox('Alamat Jalan', reviewerShellValueOrDash(cleanAddressPart(app.alamat_jalan)))}
+                ${renderDetailInfoBox('Jalan', reviewerShellValueOrDash(cleanAddressPart(app.alamat_jalan)))}
                 ${renderDetailInfoBox('Kelurahan/Desa', reviewerShellValueOrDash(cleanAddressPart(app.alamat_kelurahan)))}
                 ${renderDetailInfoBox('Kecamatan', reviewerShellValueOrDash(cleanAddressPart(app.alamat_kecamatan)))}
                 ${renderDetailInfoBox('Kota/Kabupaten', reviewerShellValueOrDash(cleanAddressPart(app.alamat_kota_kabupaten)))}

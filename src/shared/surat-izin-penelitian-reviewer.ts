@@ -168,7 +168,7 @@ export function buildSuratIzinPenelitianReviewerView(
             { label: 'Nomor Surat', value: reviewerShellValueOrDash(app.nomor_surat) },
         ],
         detailTextBlocks: [
-            { label: 'Alamat Jalan', value: reviewerShellValueOrDash(cleanAddressPart(app.alamat_jalan)) },
+            { label: 'Jalan', value: reviewerShellValueOrDash(cleanAddressPart(app.alamat_jalan)) },
             ...(isKelompok ? [
                 { label: KELOMPOK_OBJEK_LABEL, value: reviewerShellValueOrDash(app.objek_penelitian) },
             ] : [
